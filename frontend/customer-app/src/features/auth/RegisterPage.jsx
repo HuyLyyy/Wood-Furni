@@ -7,6 +7,7 @@ import { validate, validators } from '../../utils/validators.js';
 import { authApi } from '../../services/apiAuth.js';
 import OtpVerificationStep from './OtpVerificationStep.jsx';
 import './AuthForm.css';
+import '../../pages/LegalPages.css';
 
 /**
  * RegisterPage — two-step registration flow.
@@ -35,6 +36,9 @@ export default function RegisterPage() {
     });
     const [errors, setErrors] = useState({});
     const [submitting, setSubmitting] = useState(false);
+    // Bắt buộc: khách phải tick đồng ý chính sách bảo mật mới được tạo tài khoản.
+    const [agreePolicy, setAgreePolicy] = useState(false);
+    const [agreeError, setAgreeError] = useState(null);
 
     function handleChange(e) {
         const { name, value } = e.target;
@@ -58,6 +62,12 @@ export default function RegisterPage() {
             setErrors(validationErrors);
             return;
         }
+        // Chưa tick đồng ý → chặn ngay, không gọi API gửi OTP.
+        if (!agreePolicy) {
+            setAgreeError('Bạn cần đồng ý Chính sách bảo mật để tiếp tục');
+            return;
+        }
+        setAgreeError(null);
 
         setSubmitting(true);
         try {
@@ -189,6 +199,34 @@ export default function RegisterPage() {
                     >
                         {submitting ? 'Đang gửi mã...' : 'Gửi mã xác nhận'}
                     </Button>
+
+                    {/* Đồng ý chính sách bảo mật — bắt buộc trước khi đăng ký */}
+                    <label
+                        className={`policy-agree${agreeError ? ' policy-agree--error' : ''}`}
+                        htmlFor="agree-policy"
+                    >
+                        <input
+                            id="agree-policy"
+                            type="checkbox"
+                            checked={agreePolicy}
+                            onChange={(e) => {
+                                setAgreePolicy(e.target.checked);
+                                if (e.target.checked) setAgreeError(null);
+                            }}
+                        />
+                        <span>
+                            Tôi đã đọc và đồng ý{' '}
+                            <Link to="/chinh-sach-bao-mat" target="_blank" rel="noopener noreferrer">
+                                Chính sách bảo mật
+                            </Link>{' '}
+                            và{' '}
+                            <Link to="/dieu-khoan-su-dung" target="_blank" rel="noopener noreferrer">
+                                Điều khoản sử dụng
+                            </Link>
+                            .
+                            {agreeError && <p className="policy-agree__error">{agreeError}</p>}
+                        </span>
+                    </label>
                 </form>
 
                 <p className="auth-footer">

@@ -1,0 +1,165 @@
+/* ===== Legal pages (privacy / terms / shipping) ===== */
+.legal-page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 24px 64px;
+}
+
+.legal-page__breadcrumb {
+    font-size: 13px;
+    color: var(--color-text-muted, #7a7268);
+    margin-bottom: 12px;
+}
+
+.legal-page__breadcrumb a {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.legal-page__breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.legal-page__title {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.legal-page__updated {
+    margin: 0 0 20px;
+    font-size: 13px;
+    color: var(--color-text-muted, #7a7268);
+    font-style: italic;
+}
+
+.legal-page__intro {
+    background: var(--color-bg-soft, #f6f1e8);
+    border: 1px solid var(--color-border, #e5ddcf);
+    border-radius: var(--radius-md, 8px);
+    padding: 14px 16px;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 24px;
+}
+
+.legal-page__section {
+    margin-bottom: 26px;
+}
+
+.legal-page__section h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-primary);
+    margin: 0 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--color-border, #e5ddcf);
+}
+
+.legal-page__section h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 14px 0 6px;
+}
+
+.legal-page__section p,
+.legal-page__section li {
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: var(--color-text);
+}
+
+.legal-page__section ul,
+.legal-page__section ol {
+    padding-left: 20px;
+    margin: 8px 0;
+}
+
+.legal-page__section li {
+    margin-bottom: 6px;
+}
+
+.legal-page__note {
+    background: #fff8e6;
+    border-left: 4px solid #c9a97a;
+    padding: 12px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 12px 0;
+}
+
+.legal-page__contact-box {
+    background: #fff;
+    border: 1px solid var(--color-border, #e5ddcf);
+    border-radius: var(--radius-md, 8px);
+    padding: 14px 16px;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.legal-page__back {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--color-primary);
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.legal-page__back:hover {
+    text-decoration: underline;
+}
+
+/* Checkbox đồng ý điều khoản (dùng chung Register + Checkout) */
+.policy-agree {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--color-text);
+    margin: 14px 0;
+}
+
+.policy-agree input[type='checkbox'] {
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+.policy-agree a {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.policy-agree a:hover {
+    text-decoration: underline;
+}
+
+.policy-agree--error input[type='checkbox'] {
+    outline: 2px solid var(--color-danger, #d64545);
+    outline-offset: 1px;
+    border-radius: 3px;
+}
+
+.policy-agree__error {
+    flex-basis: 100%;
+    color: var(--color-danger, #d64545);
+    font-size: 12.5px;
+    margin: 2px 0 0;
+}
+
+@media (max-width: 640px) {
+    .legal-page {
+        padding: 28px 16px 48px;
+    }
+    .legal-page__title {
+        font-size: 22px;
+    }
+}

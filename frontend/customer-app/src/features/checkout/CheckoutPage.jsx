@@ -11,6 +11,7 @@ import { addressStorage } from '../../services/addressStorage.js';
 import { AddressPicker, Button, Input, useConfirmDialog } from '../../components/index.js';
 import { formatCurrency } from '../../utils/format.js';
 import { PAYMENT_METHODS } from '../../utils/orderMeta.js';
+import '../../pages/LegalPages.css';
 import './CheckoutPage.css';
 
 /**
@@ -79,6 +80,10 @@ export default function CheckoutPage() {
 
     // ── customer note ─────────────────────────────────────────────────────────
     const [customerNote, setCustomerNote] = useState('');
+
+    // ── đồng ý chính sách (bắt buộc trước khi đặt hàng) ───────────────────────
+    const [agreePolicy, setAgreePolicy] = useState(false);
+    const [agreeError, setAgreeError] = useState(null);
 
     // ── submit ───────────────────────────────────────────────────────────────
     const [submitting, setSubmitting] = useState(false);
@@ -308,6 +313,12 @@ export default function CheckoutPage() {
 
     /** Main order confirmation handler — only reached when isShippingReady === true. */
     const handleConfirm = async () => {
+        // Đồng ý chính sách là bắt buộc — chặn trước mọi xử lý khác.
+        if (!agreePolicy) {
+            setAgreeError('Bạn cần đồng ý Chính sách bảo mật để đặt hàng');
+            return;
+        }
+        setAgreeError(null);
         // ── resolve address ────────────────────────────────────────────────
         let addressId = null;
         if (mode === 'saved') {
@@ -405,6 +416,12 @@ export default function CheckoutPage() {
                     {/* ===== Address ===== */}
                     <section className="checkout-section">
                         <h2 className="checkout-section__title">1. Địa chỉ giao hàng</h2>
+                        <p style={{ fontSize: 13, color: 'var(--color-text-muted)', margin: '0 0 12px' }}>
+                            Xem trước phí ship theo quận-phường + km:{' '}
+                            <Link to="/chinh-sach-van-chuyen" target="_blank" rel="noopener noreferrer">
+                                Chính sách vận chuyển – Giao nhận – Lắp đặt
+                            </Link>
+                        </p>
 
                         {savedAddresses.length > 0 && (
                             <div className="checkout-section__tabs">
@@ -721,6 +738,35 @@ export default function CheckoutPage() {
                             ? 'Vui lòng xác nhận địa chỉ'
                             : 'Đặt hàng'}
                     </Button>
+
+                    {/* Đồng ý chính sách — bắt buộc, chặn đặt hàng nếu chưa tick */}
+                    <label
+                        className={`policy-agree${agreeError ? ' policy-agree--error' : ''}`}
+                        htmlFor="checkout-agree-policy"
+                        style={{ marginTop: 12 }}
+                    >
+                        <input
+                            id="checkout-agree-policy"
+                            type="checkbox"
+                            checked={agreePolicy}
+                            onChange={(e) => {
+                                setAgreePolicy(e.target.checked);
+                                if (e.target.checked) setAgreeError(null);
+                            }}
+                        />
+                        <span>
+                            Tôi đã đọc và đồng ý{' '}
+                            <Link to="/chinh-sach-bao-mat" target="_blank" rel="noopener noreferrer">
+                                Chính sách bảo mật
+                            </Link>{' '}
+                            và đã hiểu{' '}
+                            <Link to="/chinh-sach-van-chuyen" target="_blank" rel="noopener noreferrer">
+                                Chính sách vận chuyển – Giao nhận – Lắp đặt
+                            </Link>
+                            .
+                            {agreeError && <p className="policy-agree__error">{agreeError}</p>}
+                        </span>
+                    </label>
                 </aside>
             </div>
             {dialog}

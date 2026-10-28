@@ -180,9 +180,9 @@ export default function Footer() {
                     © {new Date().getFullYear()} WOODFURNI. Mọi quyền được bảo lưu.
                 </p>
                 <nav className="footer__legal-links" aria-label="Pháp lý">
-                    <a href="/privacy">Chính sách bảo mật</a>
-                    <a href="/terms">Điều khoản sử dụng</a>
-                    <a href="/shipping">Chính sách vận chuyển</a>
+                    <Link to="/chinh-sach-bao-mat">Chính sách bảo mật</Link>
+                    <Link to="/dieu-khoan-su-dung">Điều khoản sử dụng</Link>
+                    <Link to="/chinh-sach-van-chuyen">Chính sách vận chuyển</Link>
                 </nav>
             </div>
         </footer>
