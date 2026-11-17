@@ -9,7 +9,7 @@ import usePageTitle from '../../hooks/usePageTitle.js';
 import useDashboard from '../../hooks/useDashboard.js';
 import { useRealtimeEvent } from '../../hooks/useRealtime.js';
 import { useAuth } from '../../contexts/AuthContext.jsx';
-import { formatCurrency, formatNumber, formatMonth } from '../../utils/format.js';
+import { formatCurrency, formatNumber, formatMonth, formatMonthShort, formatCompactCurrency } from '../../utils/format.js';
 import { statusLabel } from '../../utils/orderMeta.js';
 import './DashboardPage.css';
 
@@ -227,7 +227,12 @@ export default function DashboardPage() {
                                         textAnchor="end"
                                         height={50}
                                     />
-                                    <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => formatNumber(v)} />
+                                    <YAxis
+                                        tick={{ fontSize: 12 }}
+                                        tickFormatter={(v) => formatCompactCurrency(v)}
+                                        width={78}
+                                        orientation="left"
+                                    />
                                     <Tooltip
                                         formatter={(v) => formatCurrency(v)}
                                         labelFormatter={(label) => `Ngày ${label}/${selectedMonth}/${selectedYear}`}
@@ -242,18 +247,36 @@ export default function DashboardPage() {
                                 </BarChart>
                             </ResponsiveContainer>
                         ) : (
-                            // ── Monthly line chart (default) ──
+                            // ── Monthly line chart (default, last 12 months) ──
                             <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
                                 <LineChart data={revenue.map((r) => ({
                                     ...r,
-                                    label: formatMonth(r.month),
+                                    // Nhãn rút gọn "01/26" để 12 tháng hiện đủ
+                                    // trên trục ngang (nhãn dài sẽ bị recharts ẩn bớt).
+                                    label: formatMonthShort(r.month),
                                     revenue: Number(r.revenue) || 0,
                                 }))} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>
                                     <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                                    <XAxis dataKey="label" tick={{ fontSize: 12 }} />
-                                    <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => formatNumber(v)} />
+                                    <XAxis
+                                        dataKey="label"
+                                        tick={{ fontSize: 12 }}
+                                        interval={0}
+                                        minTickGap={0}
+                                        height={30}
+                                    />
+                                    <YAxis
+                                        tick={{ fontSize: 12 }}
+                                        // Rút gọn số tiền để KHÔNG bị cắt/mất ở trục dọc.
+                                        tickFormatter={(v) => formatCompactCurrency(v)}
+                                        width={78}
+                                        orientation="left"
+                                    />
                                     <Tooltip
                                         formatter={(v) => formatCurrency(v)}
+                                        labelFormatter={(label, payload) => {
+                                            const m = payload?.[0]?.payload?.month;
+                                            return m ? `Tháng ${formatMonth(m)}` : label;
+                                        }}
                                         contentStyle={{ borderRadius: 8, fontSize: 13 }}
                                     />
                                     <Line

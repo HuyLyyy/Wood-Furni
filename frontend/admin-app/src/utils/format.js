@@ -134,6 +134,46 @@ export const formatMonth = (yyyymm) => {
     return `${m}/${y}`;
 };
 
+/**
+ * Short month label for chart axes — "2026-01" → "01/26".
+ *
+ * Biểu đồ 12 tháng cần hiện ĐỦ 12 nhãn trên trục ngang. Nhãn dạng đầy đủ
+ * ("01/2026", 7 ký tự) × 12 cột sẽ chồng lên nhau và recharts tự ẩn bớt →
+ * người dùng chỉ thấy một phần các tháng. Nhãn rút gọn 5 ký tự vừa đủ.
+ */
+export const formatMonthShort = (yyyymm) => {
+    if (!yyyymm || typeof yyyymm !== 'string') return '—';
+    const [y, m] = yyyyMmSplitter(yyyymm);
+    if (!m) return yyyymm;
+    const mm = String(m).padStart(2, '0');
+    const yy = String(y).slice(-2);
+    return `${mm}/${yy}`;
+};
+
+/**
+ * Compact currency for chart axes — 1.250.000.000 → "1,25 tỷ".
+ *
+ * Trục dọc (YAxis) chỉ có ~60-80px chiều rộng. Số dài kiểu "1.250.000.000"
+ * bị cắt mất → trục dọc "mất số tiền". Hàm này rút gọn để vừa chiều rộng
+ * trục mà vẫn đọc được đơn vị.
+ */
+export const formatCompactCurrency = (amount) => {
+    if (amount == null) return '—';
+    const n = Number(amount);
+    if (Number.isNaN(n)) return '—';
+    const abs = Math.abs(n);
+    const fmt = (v, digits) => v.toFixed(digits).replace('.', ',');
+    if (abs >= 1_000_000_000) return `${fmt(n / 1_000_000_000, abs >= 10_000_000_000 ? 0 : 1)} tỷ`;
+    if (abs >= 1_000_000) return `${fmt(n / 1_000_000, abs >= 10_000_000 ? 0 : 1)} tr`;
+    if (abs >= 1_000) {
+        const k = Math.round(n / 1_000);
+        // 999.999 → 1000K là cách viết lạ → dùng "1 tr" cho gọn và tự nhiên.
+        if (Math.abs(k) >= 1_000) return `${fmt(n / 1_000_000, 1)} tr`;
+        return `${k}K`;
+    }
+    return formatNumber(n);
+};
+
 function yyyyMmSplitter(s) {
     if (s.includes('-')) return s.split('-');
     if (s.includes('/')) return s.split('/');
