@@ -16,7 +16,7 @@ import {
     statusColor,
     statusLabel,
 } from '../../utils/orderMeta.js';
-import { formatCurrency, formatDate } from '../../utils/format.js';
+import { formatCurrency, formatDate, formatDateTime } from '../../utils/format.js';
 import usePageTitle from '../../hooks/usePageTitle.js';
 import './OrderDetailPage.css';
 
@@ -179,7 +179,9 @@ export default function OrderDetailPage() {
             <header className="order-detail-page__header">
                 <div>
                     <h1>Đơn hàng {order.orderNumber}</h1>
-                    <p className="order-detail-page__date">Đặt ngày {formatDate(order.createdAt)}</p>
+                    <p className="order-detail-page__date">
+                        Đặt ngày {formatDateTime(order.createdAt)}
+                    </p>
                 </div>
                 <div className="order-detail-page__badges">
                     <span className={`order-status order-status--${statusColor(order.status)}`}>
@@ -345,7 +347,9 @@ function OrderTimeline({ currentStatus, history }) {
                     </span>
                     <span className="timeline__label">{statusLabel(s)}</span>
                     {historyByStatus[s]?.changedAt && (
-                        <span className="timeline__date">{formatDate(historyByStatus[s].changedAt)}</span>
+                        <span className="timeline__date">
+                            {formatDateTime(historyByStatus[s].changedAt)}
+                        </span>
                     )}
                 </li>
             ))}

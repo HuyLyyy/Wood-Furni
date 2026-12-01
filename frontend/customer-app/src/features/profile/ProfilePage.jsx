@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { authApi } from '../../services/apiAuth.js';
 import { usersApi } from '../../services/apiUsers.js';
+import { toTimestamp } from '../../utils/format.js';
 import './ProfilePage.css';
 
 /**
@@ -110,8 +111,8 @@ function InfoTab() {
                 const list = await usersApi.listAddresses();
                 if (!cancelled) {
                     const sorted = [...(list || [])].sort((a, b) => {
-                        const at = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-                        const bt = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+                        const at = toTimestamp(a.createdAt);
+                        const bt = toTimestamp(b.createdAt);
                         return bt - at;
                     });
                     setDefaultAddress(sorted[0] || null);

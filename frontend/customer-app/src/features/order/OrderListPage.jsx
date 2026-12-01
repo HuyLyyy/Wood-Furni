@@ -5,7 +5,7 @@ import { ordersApi } from '../../services/apiOrders.js';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { useRealtimeEvent } from '../../hooks/useRealtime.js';
 import { STATUSES_FOR_FILTER, statusLabel, statusColor } from '../../utils/orderMeta.js';
-import { formatCurrency, formatDate } from '../../utils/format.js';
+import { formatCurrency, formatDate, formatDateTime } from '../../utils/format.js';
 import usePageTitle from '../../hooks/usePageTitle.js';
 import './OrderListPage.css';
 
@@ -196,7 +196,9 @@ function OrderRow({ order }) {
                         : 'Không có sản phẩm'}
                 </p>
                 <div className="order-row__meta">
-                    <span>{formatDate(order.createdAt)}</span>
+                    <span title={formatDateTime(order.createdAt)}>
+                        {formatDate(order.createdAt)}
+                    </span>
                     <span className="order-row__total">{formatCurrency(order.totalAmount)}</span>
                 </div>
             </div>

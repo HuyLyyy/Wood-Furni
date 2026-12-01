@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { catalogApi } from '../../services/apiCatalog.js';
 import { reviewsApi } from '../../services/apiReviews.js';
-import { formatCurrency } from '../../utils/format.js';
+import { formatCurrency, formatDate } from '../../utils/format.js';
 import { envLabel, roomLabel } from '../../utils/catalogMeta.js';
 import { Button } from '../../components/index.js';
 import { useAuth } from '../../contexts/AuthContext.jsx';
@@ -458,9 +458,7 @@ export default function ProductDetailPage() {
                                             {r.userDisplayName || 'Khách hàng'}
                                         </span>
                                         <span className="product-detail__review-date">
-                                            {r.createdAt
-                                                ? new Date(r.createdAt).toLocaleDateString('vi-VN')
-                                                : ''}
+                                            {r.createdAt ? formatDate(r.createdAt) : ''}
                                         </span>
                                         {isOwner && !isEditing && (
                                             <div className="product-detail__review-actions">
