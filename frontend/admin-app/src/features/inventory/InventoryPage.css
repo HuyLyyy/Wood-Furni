@@ -373,3 +373,11 @@
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+/* File minh chứng đã mất trên server → nút upload lại (màu cảnh báo). */
+.hist-evidence-link--missing {
+    color: #b45309;
+    background: #fffbeb;
+    border-color: #fcd34d;
+}
+.hist-evidence-link--missing:hover { background: #fef3c7; }

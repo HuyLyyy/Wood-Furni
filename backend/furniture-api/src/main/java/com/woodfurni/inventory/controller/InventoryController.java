@@ -1,5 +1,6 @@
 package com.woodfurni.inventory.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.woodfurni.auth.model.User;
 import com.woodfurni.auth.repository.UserRepository;
 import com.woodfurni.common.ApiResponse;
@@ -41,6 +42,7 @@ public class InventoryController {
     private final UserRepository userRepository;
     private final EvidenceStorageService evidenceStorageService;
     private final PrintSlipTemplateService printSlipTemplateService;
+    private final ObjectMapper objectMapper;
 
     @GetMapping
     @PreAuthorize("hasAnyRole('WAREHOUSE', 'ADMIN')")
@@ -138,8 +140,10 @@ public class InventoryController {
      * LEGACY FORMAT: Download evidence by yearMonth/storedFileName.
      * URL: GET /api/inventory/evidence/{yearMonth}/{filename:.+}
      *
-     * Looks up the history record by filename to recover the original name.
-     * If the file is genuinely missing (lost after Render redeploy), returns 404.
+     * Resolves the file from GridFS by its stored filename (the UUID that was
+     * also used for the old local-disk layout). If the file is genuinely gone
+     * (uploaded before the GridFS migration and lost with Render's ephemeral
+     * /tmp disk), returns 404 with a clear, actionable message.
      */
     @GetMapping("/evidence/{yearMonth}/{filename:.+}")
     @PreAuthorize("hasAnyRole('WAREHOUSE', 'ADMIN')")
@@ -160,17 +164,21 @@ public class InventoryController {
             downloaded = evidenceStorageService.resolve(publicPath);
             if (downloaded == null) {
                 log.warn("[downloadEvidence] File not found in GridFS for id={}", id);
-                return ResponseEntity.notFound().build();
+                return evidenceNotFound(filename);
             }
         } else {
             // ── Legacy format: /evidence/{yearMonth}/{filename} ───────────
-            // File is gone (Render ephemeral disk) — nothing we can do.
-            // Log clearly so the admin understands.
-            log.warn("[downloadEvidence] Legacy evidence not found — file was stored on " +
-                    "Render's ephemeral /tmp and was lost after a redeploy. " +
-                    "Please re-upload the adjustment evidence. yearMonth={} filename={}",
-                    yearMonth, filename);
-            return ResponseEntity.notFound().build();
+            // The file may still exist in GridFS under the same stored filename
+            // (it was migrated), so try to resolve it before giving up.
+            downloaded = evidenceStorageService.downloadByStoredName(filename);
+            if (downloaded == null) {
+                log.warn("[downloadEvidence] Legacy evidence '{}' is gone — it was stored on " +
+                        "Render's ephemeral /tmp and was lost during a redeploy before the " +
+                        "GridFS migration. The admin must re-upload the evidence file.",
+                        filename);
+                return evidenceNotFound(filename);
+            }
+            log.info("[downloadEvidence] Recovered legacy evidence '{}' from GridFS", filename);
         }
 
         String originalName = downloaded.originalName();
@@ -199,6 +207,56 @@ public class InventoryController {
                 .contentType(contentType)
                 .header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition)
                 .body(resource);
+    }
+
+    /**
+     * Build a 404 response that carries an actionable message instead of an
+     * empty body. The frontend downloads this as a blob, so it parses the JSON
+     * and surfaces {@code message} to the admin in a toast.
+     */
+    private ResponseEntity<Resource> evidenceNotFound(String filename) {
+        String name = (filename == null || filename.isBlank()) ? "file minh chứng" : filename;
+        ApiResponse<Void> body = ApiResponse.error(
+                "File minh chứng '" + name + "' không còn tồn tại trên server. "
+              + "File này đã bị mất khi Render redeploy (lưu trên ổ /tmp tạm). "
+              + "Vui lòng upload lại file Excel khi điều chỉnh tồn kho.");
+        byte[] json;
+        try {
+            json = objectMapper.writeValueAsBytes(body);
+        } catch (Exception ex) {
+            json = ("{\"success\":false,\"message\":\"File minh chứng không còn tồn tại trên server.\"}")
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        }
+        return ResponseEntity.status(org.springframework.http.HttpStatus.NOT_FOUND)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(new org.springframework.core.io.ByteArrayResource(json));
+    }
+
+    /**
+     * RE-UPLOAD evidence for a history record whose file was lost.
+     *
+     * URL: PATCH /api/v1/inventory/history/{historyId}/evidence
+     * Body: multipart/form-data with field "evidence" (.xlsx / .xls, ≤10 MB).
+     *
+     * Some evidence files uploaded before the MongoDB GridFS migration lived on
+     * Render's ephemeral /tmp disk and were wiped on the next redeploy → the
+     * download endpoint returned 404. This endpoint lets the admin re-attach
+     * the file to the SAME audit row (stock quantity is NOT changed).
+     */
+    @PatchMapping("/history/{historyId}/evidence")
+    @PreAuthorize("hasAnyRole('WAREHOUSE', 'ADMIN')")
+    @Operation(summary = "Re-upload a lost inventory adjustment evidence file",
+               description = "Attaches a re-uploaded Excel file to an existing inventory history record. "
+                       + "Does not change stock quantity — only repairs the audit trail.")
+    public ResponseEntity<ApiResponse<InventoryHistoryResponse>> reuploadEvidence(
+            @PathVariable String historyId,
+            @RequestParam("evidence") MultipartFile evidence) {
+        if (evidence == null || evidence.isEmpty()) {
+            return ResponseEntity.badRequest()
+                    .body(ApiResponse.error("File minh chứng là bắt buộc."));
+        }
+        InventoryHistoryResponse result = inventoryService.reuploadEvidence(historyId, evidence);
+        return ResponseEntity.ok(ApiResponse.success("Đã cập nhật file minh chứng", result));
     }
 
     // ── Print-slip template endpoints ──────────────────────────────────────

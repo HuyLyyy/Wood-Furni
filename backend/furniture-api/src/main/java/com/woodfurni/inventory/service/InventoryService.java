@@ -452,6 +452,38 @@ public class InventoryService {
     }
 
     /**
+     * Re-attach a (re-)uploaded Excel evidence file to an EXISTING history
+     * record whose original file was lost (it lived on Render's ephemeral
+     * /tmp disk and disappeared during a redeploy).
+     *
+     * <p>This does NOT change the stock quantity — it only repairs the audit
+     * trail so the evidence file can be downloaded again.
+     *
+     * @param historyId  id of the InventoryHistory row
+     * @param evidence   the re-uploaded .xlsx / .xls file
+     * @return the updated history response
+     */
+    public InventoryHistoryResponse reuploadEvidence(String historyId,
+                                                     org.springframework.web.multipart.MultipartFile evidence) {
+        InventoryHistory history = historyRepository.findById(historyId)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Không tìm thấy lịch sử điều chỉnh: " + historyId));
+
+        EvidenceStorageService.StoredFileWithId stored = evidenceStorageService.save(evidence);
+
+        history.setEvidenceOriginalName(stored.storedFile().originalName());
+        history.setEvidenceFileName(stored.storedFile().storedFileName());
+        history.setEvidenceUrl(stored.storedFile().publicUrl());
+        history.setEvidenceSize(stored.storedFile().size());
+        historyRepository.save(history);
+
+        log.info("[InventoryService] Re-uploaded evidence for history {} → GridFS id={}",
+                historyId, stored.gridFsId());
+
+        return toHistoryResponse(history);
+    }
+
+    /**
      * Human-readable label for a reason code (VN).
      * Falls back to the raw enum name.
      */

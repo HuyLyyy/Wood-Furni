@@ -162,15 +162,74 @@ public class EvidenceStorageService {
         String idStr = publicPath.substring(idx + "/inventory/evidence/".length());
         if (idStr.isBlank()) return null;
 
+        // Legacy URL form: "{yearMonth}/{storedFileName}.xlsx" (e.g. "2026-09/abc.xlsx").
+        // These predate the GridFS migration and carried a UUID filename, NOT an
+        // ObjectId — so they must be resolved by filename, not by id.
+        if (idStr.contains("/")) {
+            String storedName = idStr.substring(idStr.lastIndexOf('/') + 1);
+            if (storedName.isBlank()) return null;
+            log.info("[EvidenceStorageService] Resolving LEGACY evidence by filename: {}", storedName);
+            return downloadByStoredName(storedName);
+        }
+
         ObjectId fileId;
         try {
             fileId = new ObjectId(idStr);
         } catch (IllegalArgumentException ex) {
-            log.warn("[EvidenceStorageService] Evidence URL has invalid GridFS id: {}", idStr);
-            return null;
+            // Not a valid ObjectId → maybe it's a legacy stored filename.
+            log.info("[EvidenceStorageService] Evidence id '{}' is not an ObjectId — trying filename lookup", idStr);
+            return downloadByStoredName(idStr);
         }
 
         return downloadById(fileId);
+    }
+
+    /**
+     * Find a GridFS file by its stored filename.
+     *
+     * <p>Used to recover LEGACY evidence records whose {@code evidenceUrl} points
+     * at the pre-GridFS local-disk layout ({@code {yearMonth}/{uuid}.xlsx}).
+     * Those UUIDs are also the GridFS {@code filename} / {@code metadata.storedName}
+     * for files that were migrated, so we can serve them again instead of 404.
+     *
+     * @return DownloadedFile or null if no GridFS file matches.
+     */
+    public DownloadedFile downloadByStoredName(String storedName) {
+        if (storedName == null || storedName.isBlank()) return null;
+
+        try {
+            GridFSFile gridFsFile = gridFsTemplate.findOne(new Query(new Criteria().orOperator(
+                    Criteria.where("filename").is(storedName),
+                    Criteria.where("metadata.storedName").is(storedName)
+            )));
+            if (gridFsFile == null) {
+                log.warn("[EvidenceStorageService] No GridFS file with storedName '{}' — "
+                        + "the original file is genuinely gone (it lived on Render's ephemeral "
+                        + "/tmp disk and was lost during a redeploy before the GridFS migration).",
+                        storedName);
+                return null;
+            }
+
+            ObjectId fileId = gridFsFile.getObjectId();
+            String originalName = null;
+            Document meta = gridFsFile.getMetadata();
+            if (meta != null && meta.getString("originalName") != null) {
+                originalName = meta.getString("originalName");
+            }
+            if (originalName == null || originalName.isBlank()) {
+                originalName = gridFsFile.getFilename();
+            }
+
+            byte[] bytes = readBytes(fileId);
+            if (bytes == null) return null;
+            log.info("[EvidenceStorageService] Downloaded legacy evidence '{}' → GridFS id={} ({} bytes)",
+                    storedName, fileId, bytes.length);
+            return new DownloadedFile(bytes, originalName);
+        } catch (Exception ex) {
+            log.error("[EvidenceStorageService] Unexpected error resolving legacy evidence '{}': {}",
+                    storedName, ex.getMessage(), ex);
+            return null;
+        }
     }
 
     /**
@@ -198,6 +257,25 @@ public class EvidenceStorageService {
             }
 
             // GridFS default bucket name is "fs" (hardcoded by MongoDB spec).
+            byte[] bytes = readBytes(fileId);
+            if (bytes == null) return null;
+            log.info("[EvidenceStorageService] Downloaded id={} ({} bytes) as '{}'",
+                    fileId, bytes.length, originalName);
+            return new DownloadedFile(bytes, originalName);
+        } catch (Exception ex) {
+            log.error("[EvidenceStorageService] Unexpected error downloading id={}: {}",
+                    fileId, ex.getMessage(), ex);
+            return null;
+        }
+    }
+
+    /**
+     * Read the raw bytes of a GridFS file into memory.
+     * Returns null if the file cannot be read (missing / too large).
+     */
+    private byte[] readBytes(ObjectId fileId) {
+        try {
+            // GridFS default bucket name is "fs" (hardcoded by MongoDB spec).
             String bucketName = "fs";
             var db = mongoTemplate.getDb();
             GridFSBucket bucket = GridFSBuckets.create(db, bucketName);
@@ -214,13 +292,10 @@ public class EvidenceStorageService {
                 while ((read = stream.read(buf)) != -1) {
                     baos.write(buf, 0, read);
                 }
-                byte[] bytes = baos.toByteArray();
-                log.info("[EvidenceStorageService] Downloaded id={} ({} bytes) as '{}'",
-                        fileId, bytes.length, originalName);
-                return new DownloadedFile(bytes, originalName);
+                return baos.toByteArray();
             }
         } catch (Exception ex) {
-            log.error("[EvidenceStorageService] Unexpected error downloading id={}: {}",
+            log.error("[EvidenceStorageService] Error reading GridFS bytes for id={}: {}",
                     fileId, ex.getMessage(), ex);
             return null;
         }

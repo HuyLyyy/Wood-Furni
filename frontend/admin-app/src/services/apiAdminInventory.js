@@ -60,7 +60,8 @@ export async function downloadEvidenceFile(publicUrl, originalName) {
     // with apiClient.baseURL ("/api/v1"), produces /api/v1/inventory/evidence/{id}.
     //
     // Input forms the backend / DB may serve:
-    //   /api/v1/inventory/evidence/{id}     (current correct form)
+    //   /api/v1/inventory/evidence/{id}     (current correct form — GridFS ObjectId)
+    //   /api/v1/inventory/evidence/{yyyy-MM}/{uuid}.xlsx  (legacy local-disk layout)
     //   /api/v1/evidence/{id}               (legacy buggy form, just in case)
     //   /api/inventory/evidence/{id}        (old context-path)
     //   /api/evidence/{id}                  (old buggy)
@@ -80,12 +81,20 @@ export async function downloadEvidenceFile(publicUrl, originalName) {
         url = '/api/v1' + (url.startsWith('/') ? url : '/' + url);
     }
 
-    const response = await apiClient.get(url, {
-        responseType: 'blob',
-        // Don't let axios sniff and downgrade the Content-Type — for binary
-        // downloads we want the raw response.
-        transformResponse: [(data) => data],
-    });
+    let response;
+    try {
+        response = await apiClient.get(url, {
+            responseType: 'blob',
+            // Don't let axios sniff and downgrade the Content-Type — for binary
+            // downloads we want the raw response.
+            transformResponse: [(data) => data],
+        });
+    } catch (err) {
+        // Non-2xx (404 = file không còn trên server, 403 = thiếu quyền, ...).
+        // Với responseType='blob', error.response.data là Blob — đọc ra JSON
+        // để lấy message tiếng Việt từ backend thay vì hiện "status code 404".
+        throw new Error(await extractErrorMessage(err));
+    }
 
     // Server-side errors arrive as {success:false, message:"..."} JSON,
     // not as an Excel blob. axios with responseType:'blob' still gives us
@@ -120,6 +129,48 @@ function extractFilename(url) {
     } catch {
         return null;
     }
+}
+
+/**
+ * Extract a human-readable Vietnamese message from an axios error whose
+ * response body is a Blob (responseType: 'blob').
+ *
+ * Với responseType='blob', axios KHÔNG tự parse JSON → error.response.data
+ * là Blob. Ta đọc Blob.text() rồi JSON.parse để lấy `message` mà backend
+ * đã trả sẵn (tiếng Việt, có hướng dẫn hành động).
+ */
+async function extractErrorMessage(err) {
+    const status = err?.response?.status;
+    const data = err?.response?.data;
+
+    if (data instanceof Blob) {
+        try {
+            const text = await data.text();
+            try {
+                const parsed = JSON.parse(text);
+                if (parsed?.message) return parsed.message;
+            } catch {
+                // Not JSON (e.g. HTML error page) — fall through.
+            }
+            if (text && text.length < 300 && !text.trimStart().startsWith('<')) {
+                return text;
+            }
+        } catch {
+            // ignore — fall through to the generic message
+        }
+    } else if (data && typeof data === 'object' && data.message) {
+        return data.message;
+    } else if (typeof err?.message === 'string' && err.message) {
+        return err.message;
+    }
+
+    if (status === 404) {
+        return 'File minh chứng không còn tồn tại trên server (đã bị mất sau khi redeploy). Vui lòng upload lại file Excel khi điều chỉnh tồn kho.';
+    }
+    if (status === 403) {
+        return 'Bạn không có quyền tải file minh chứng này (cần role WAREHOUSE hoặc ADMIN).';
+    }
+    return `Lỗi tải minh chứng (HTTP ${status ?? 'unknown'})`;
 }
 
 function triggerBrowserDownload(blob, filename) {
@@ -159,6 +210,24 @@ export const adminInventoryApi = {
     },
     getHistory: (productId, params) =>
         apiClient.get(`/inventory/${productId}/history`, { params }).then(unwrap),
+    /**
+     * Re-attach a lost evidence file to an existing history record.
+     *
+     * Một số file minh chứng cũ bị mất trên server (upload trước khi chuyển
+     * sang MongoDB GridFS → nằm trên ổ /tmp tạm của Render → bị xoá khi
+     * redeploy). Endpoint này gắn lại file Excel gốc vào ĐÚNG bản ghi lịch sử,
+     * không thay đổi số lượng tồn kho.
+     *
+     * @param {string} historyId  id của bản ghi InventoryHistory
+     * @param {File} evidence     file Excel (.xlsx / .xls)
+     */
+    reuploadEvidence: (historyId, evidence) => {
+        const body = new FormData();
+        body.append('evidence', evidence);
+        return apiClient.patch(`/inventory/history/${historyId}/evidence`, body, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+        }).then(unwrap);
+    },
 };
 
 // Re-export tokenStorage so consumers can read the token if they need to

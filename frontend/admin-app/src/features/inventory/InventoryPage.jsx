@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import usePageTitle from '../../hooks/usePageTitle.js';
@@ -519,6 +519,89 @@ function reasonChip(code) {
     );
 }
 
+/**
+ * EvidenceCell — nút "Tải (.xlsx)" cho file minh chứng của 1 lần điều chỉnh.
+ *
+ * Một số file minh chứng cũ bị mất hoàn toàn trên server (upload trước khi
+ * chuyển sang MongoDB GridFS → nằm trên ổ /tmp tạm của Render → bị xoá khi
+ * redeploy). Khi đó API trả 404 và ta hiện nút "Tải lại" để admin upload
+ * lại chính file đó — gắn vào ĐÚNG bản ghi lịch sử cũ (không đổi số tồn).
+ */
+function EvidenceCell({ entry, onDone }) {
+    const [missing, setMissing] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const inputRef = useRef(null);
+
+    const handleDownload = async () => {
+        try {
+            await downloadEvidenceFile(entry.evidenceUrl, entry.evidenceOriginalName);
+        } catch (err) {
+            const msg = err?.message
+                || (typeof err?.data?.message === 'string' ? err.data.message : null)
+                || 'Tải minh chứng thất bại';
+            toast.error(msg);
+            // 404 = file không còn trên server → cho phép upload lại.
+            if (/404|không còn tồn tại|không tồn tại|mất/i.test(msg)) {
+                setMissing(true);
+            }
+        }
+    };
+
+    const handleFile = async (file) => {
+        if (!file) return;
+        setBusy(true);
+        try {
+            await adminInventoryApi.reuploadEvidence(entry.id, file);
+            toast.success('Đã upload lại file minh chứng');
+            setMissing(false);
+            onDone?.();
+        } catch (err) {
+            toast.error(err?.message || 'Upload lại file minh chứng thất bại');
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    if (missing) {
+        return (
+            <div className="hist-evidence">
+                <button
+                    type="button"
+                    className="hist-evidence-link hist-evidence-link--missing"
+                    disabled={busy}
+                    onClick={() => inputRef.current?.click()}
+                    title="File minh chứng đã mất trên server — upload lại file Excel gốc"
+                >
+                    {busy ? '⏳ Đang tải lên...' : '📤 Tải lại file'}
+                </button>
+                <input
+                    ref={inputRef}
+                    type="file"
+                    accept=".xlsx,.xls"
+                    style={{ display: 'none' }}
+                    onChange={(e) => {
+                        handleFile(e.target.files?.[0]);
+                        e.target.value = '';
+                    }}
+                />
+            </div>
+        );
+    }
+
+    return (
+        <div className="hist-evidence">
+            <button
+                type="button"
+                className="hist-evidence-link"
+                title={entry.evidenceOriginalName || 'Tải minh chứng'}
+                onClick={handleDownload}
+            >
+                📥 Tải (.xlsx)
+            </button>
+        </div>
+    );
+}
+
 function HistoryModal({ target, onClose, onDone }) {
     const [entries, setEntries] = useState([]);
     const [pagination, setPagination] = useState({ page: 0, totalPages: 0, totalElements: 0 });
@@ -611,24 +694,7 @@ function HistoryModal({ target, onClose, onDone }) {
                                         </td>
                                         <td className="hist-evidence">
                                             {e.evidenceUrl ? (
-                                                <button
-                                                    type="button"
-                                                    className="hist-evidence-link"
-                                                    title={e.evidenceOriginalName || 'Tải minh chứng'}
-                                                    onClick={async () => {
-                                                        try {
-                                                            await downloadEvidenceFile(e.evidenceUrl, e.evidenceOriginalName);
-                                                        } catch (err) {
-                                                            toast.error(
-                                                                err?.message
-                                                                || (typeof err?.data?.message === 'string' ? err.data.message : null)
-                                                                || 'Tải minh chứng thất bại'
-                                                            );
-                                                        }
-                                                    }}
-                                                >
-                                                    📥 Tải (.xlsx)
-                                                </button>
+                                                <EvidenceCell entry={e} onDone={() => loadPage(pagination.page)} />
                                             ) : '—'}
                                         </td>
                                     </tr>
