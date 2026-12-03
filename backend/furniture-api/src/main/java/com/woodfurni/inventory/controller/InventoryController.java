@@ -1,6 +1,5 @@
 package com.woodfurni.inventory.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.woodfurni.auth.model.User;
 import com.woodfurni.auth.repository.UserRepository;
 import com.woodfurni.common.ApiResponse;
@@ -42,7 +41,6 @@ public class InventoryController {
     private final UserRepository userRepository;
     private final EvidenceStorageService evidenceStorageService;
     private final PrintSlipTemplateService printSlipTemplateService;
-    private final ObjectMapper objectMapper;
 
     @GetMapping
     @PreAuthorize("hasAnyRole('WAREHOUSE', 'ADMIN')")
@@ -132,7 +130,7 @@ public class InventoryController {
     @PreAuthorize("hasAnyRole('WAREHOUSE', 'ADMIN')")
     @Operation(summary = "Download inventory adjustment evidence file (new format)",
                description = "Serves the Excel evidence file stored in MongoDB GridFS.")
-    public ResponseEntity<Resource> downloadEvidence(@PathVariable String id) {
+    public ResponseEntity<?> downloadEvidence(@PathVariable String id) {
         return serveEvidence(id, null, null);
     }
 
@@ -149,13 +147,13 @@ public class InventoryController {
     @PreAuthorize("hasAnyRole('WAREHOUSE', 'ADMIN')")
     @Operation(summary = "Download inventory adjustment evidence file (legacy format)",
                description = "Legacy endpoint for evidence files stored before the GridFS migration.")
-    public ResponseEntity<Resource> downloadEvidenceLegacy(
+    public ResponseEntity<?> downloadEvidenceLegacy(
             @PathVariable String yearMonth,
             @PathVariable String filename) {
         return serveEvidence(null, yearMonth, filename);
     }
 
-    private ResponseEntity<Resource> serveEvidence(String id, String yearMonth, String filename) {
+    private ResponseEntity<?> serveEvidence(String id, String yearMonth, String filename) {
         EvidenceStorageService.DownloadedFile downloaded;
 
         if (id != null) {
@@ -211,25 +209,21 @@ public class InventoryController {
 
     /**
      * Build a 404 response that carries an actionable message instead of an
-     * empty body. The frontend downloads this as a blob, so it parses the JSON
-     * and surfaces {@code message} to the admin in a toast.
+     * empty body.
+     *
+     * <p>QUAN TRỌNG: phải trả {@link ApiResponse} (object) chứ KHÔNG trả
+     * {@code Resource} + content-type JSON. Nếu khai báo kiểu trả về là
+     * {@code ResponseEntity<Resource>} mà body lại là JSON, Spring sẽ cố
+     * convert {@code Resource} → JSON và ném
+     * {@code HttpMessageConversionException} → HTTP 500 thay vì 404.
      */
-    private ResponseEntity<Resource> evidenceNotFound(String filename) {
+    private ResponseEntity<ApiResponse<Void>> evidenceNotFound(String filename) {
         String name = (filename == null || filename.isBlank()) ? "file minh chứng" : filename;
         ApiResponse<Void> body = ApiResponse.error(
                 "File minh chứng '" + name + "' không còn tồn tại trên server. "
               + "File này đã bị mất khi Render redeploy (lưu trên ổ /tmp tạm). "
               + "Vui lòng upload lại file Excel khi điều chỉnh tồn kho.");
-        byte[] json;
-        try {
-            json = objectMapper.writeValueAsBytes(body);
-        } catch (Exception ex) {
-            json = ("{\"success\":false,\"message\":\"File minh chứng không còn tồn tại trên server.\"}")
-                    .getBytes(java.nio.charset.StandardCharsets.UTF_8);
-        }
-        return ResponseEntity.status(org.springframework.http.HttpStatus.NOT_FOUND)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(new org.springframework.core.io.ByteArrayResource(json));
+        return ResponseEntity.status(org.springframework.http.HttpStatus.NOT_FOUND).body(body);
     }
 
     /**
