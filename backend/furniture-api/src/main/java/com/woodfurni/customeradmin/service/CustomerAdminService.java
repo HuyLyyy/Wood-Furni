@@ -8,7 +8,7 @@ import com.woodfurni.common.EntityNotFoundException;
 import com.woodfurni.customeradmin.dto.CustomerAdminView;
 import com.woodfurni.customeradmin.dto.CustomerDetailView;
 import com.woodfurni.customeradmin.dto.CustomerOrderSummary;
-import com.woodfurni.order.enums.PaymentStatus;
+import com.woodfurni.order.enums.OrderStatus;
 import com.woodfurni.order.model.Order;
 import com.woodfurni.order.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
@@ -184,14 +184,16 @@ public class CustomerAdminService {
 
     /**
      * Returns a map of customerId → (orderCount, totalSpent).
-     * Only counts PAID orders toward totalSpent — that's what the
-     * business actually cares about for "VIP" ranking.
+     * totalSpent includes only orders successfully delivered to the customer.
+     * This includes COD orders, which remain UNPAID in the payment record even
+     * after the customer pays the courier on delivery. Cancelled/refunded orders
+     * are excluded.
      */
     private OrderCountByCustomer aggregateOrderTotals(Set<String> userIds) {
         if (userIds.isEmpty()) return new OrderCountByCustomer();
         Query q = new Query().addCriteria(
                 Criteria.where("customerId").in(userIds)
-                        .and("paymentStatus").is(PaymentStatus.PAID));
+                        .and("status").is(OrderStatus.DELIVERED));
         q.fields().include("customerId").include("totalAmount");
         List<Order> rows = mongoTemplate.find(q, Order.class);
 
