@@ -54,6 +54,7 @@ public class DeliveryTripResponse {
     private int rescheduledCount;
     private int failedCount;
     private int pendingCount;
+    private int unreachableCount;
 
     /** Danh sách đơn thuộc chuyến (rỗng trong list ngắn, đầy đủ trong detail). */
     @Builder.Default

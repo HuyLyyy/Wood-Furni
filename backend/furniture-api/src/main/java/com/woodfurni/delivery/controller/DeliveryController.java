@@ -97,9 +97,10 @@ public class DeliveryController {
     public ResponseEntity<ApiResponse<PageResponse<DeliveryTripResponse>>> listTrips(
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "false") boolean hasFailed,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        Page<DeliveryTripResponse> result = deliveryService.listTrips(status, search, page, size);
+        Page<DeliveryTripResponse> result = deliveryService.listTrips(status, search, hasFailed, page, size);
         return ResponseEntity.ok(ApiResponse.success(PageResponse.from(result)));
     }
 

@@ -257,12 +257,17 @@ export default function TripDetailModal({ tripId, onClose, onChange }) {
                             )}
                         </div>
 
-                        {trip.deliveredCount > 0 && (
+                        {(trip.totalOrders > 0) && (
                             <div className="trip-detail-counters">
-                                <span className="counter counter--delivered">Đã giao: {trip.deliveredCount}</span>
-                                <span className="counter counter--rescheduled">Hoãn: {trip.rescheduledCount}</span>
-                                <span className="counter counter--failed">Thất bại: {trip.failedCount}</span>
-                                <span className="counter counter--pending">Chờ: {trip.pendingCount}</span>
+                                <span className="counter counter--delivered">Đã giao: {trip.deliveredCount || 0}</span>
+                                <span className="counter counter--rescheduled">Hoãn: {trip.rescheduledCount || 0}</span>
+                                <span className="counter counter--failed">Thất bại: {trip.failedCount || 0}</span>
+                                {trip.unreachableCount > 0 && (
+                                    <span className="counter counter--unreachable">
+                                        Không liên lạc: {trip.unreachableCount}
+                                    </span>
+                                )}
+                                <span className="counter counter--pending">Chờ: {trip.pendingCount || 0}</span>
                             </div>
                         )}
 

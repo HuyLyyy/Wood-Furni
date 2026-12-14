@@ -10,8 +10,11 @@ export const ORDER_STATUS = [
     { value: 'PROCESSING', label: 'Đang xử lý' },
     { value: 'SHIPPING',   label: 'Đang giao' },
     { value: 'DELIVERED',  label: 'Đã giao' },
+    { value: 'RESCHEDULED', label: 'Hoãn giao' },
     { value: 'CANCELLED',  label: 'Đã huỷ' },
-    { value: 'RETURNED',   label: 'Đã trả' },
+    // BACKEND: giao thất bại → OrderStatus.RETURNED. Đây là trạng thái duy nhất
+    // mà NVGH đánh dấu "Thất bại", nên nhãn admin phải nói rõ "Giao thất bại".
+    { value: 'RETURNED',   label: 'Giao thất bại' },
 ];
 
 export const PAYMENT_STATUS = [
@@ -49,8 +52,9 @@ export function statusTone(value) {
         case 'PROCESSING': return 'info';
         case 'SHIPPING':   return 'info';
         case 'DELIVERED':  return 'ok';
+        case 'RESCHEDULED': return 'warn';
         case 'CANCELLED':  return 'danger';
-        case 'RETURNED':   return 'mute';
+        case 'RETURNED':   return 'danger';
         default: return 'mute';
     }
 }

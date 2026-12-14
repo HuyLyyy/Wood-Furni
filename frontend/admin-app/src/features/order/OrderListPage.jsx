@@ -17,7 +17,9 @@ import './OrderListPage.css';
  * OrderListPage — admin order browse.
  *
  * Filters (URL-synced):
- *   - status       (PENDING|CONFIRMED|PROCESSING|SHIPPING|DELIVERED|CANCELLED|RETURNED)
+ *   - status       (PENDING|CONFIRMED|PROCESSING|SHIPPING|DELIVERED|
+ *                   RESCHEDULED|CANCELLED|RETURNED)
+ *                  RETURNED = đơn giao thất bại
  *   - customerId   (ObjectId or email — matches backend as-is)
  *   - from / to    (yyyy-MM-dd — FE pads to start/end of day)
  *   - page
@@ -116,7 +118,6 @@ export default function OrderListPage() {
                         ))}
                     </select>
                 </FormField>
-
                 <FormField label="Mã khách hàng (ObjectId)" htmlFor="filter-customer">
                     <input
                         id="filter-customer"

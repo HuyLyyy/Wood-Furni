@@ -572,12 +572,60 @@ public class DeliveryService {
     /**
      * List trips với filter status + search theo tripNumber.
      *
+    /**
+     * Danh sách chuyến xe. Hỗ trợ thêm bộ lọc {@code hasFailed=true} để tìm
+     * các chuyến CÓ đơn giao thất bại — cần thiết vì đơn FAILED nằm trong
+     * DeliveryTripOrder, không phải status của chuyến.
+     *
      * Search hỗ trợ NHIỀU mã chuyến cùng lúc, phân cách bởi dấu phẩy hoặc khoảng trắng.
      * Ví dụ: "TRIP-20260923-0001, TRIP-20260922-0002 TRIP-20260921-0003"
      * → match exact (case-insensitive) với từng mã.
      * Nếu chỉ có 1 mã → fallback tìm LIKE (contains) để hỗ trợ tìm gần đúng.
      */
     public Page<DeliveryTripResponse> listTrips(String statusCode, String search, int page, int size) {
+        return listTrips(statusCode, search, false, page, size);
+    }
+
+    public Page<DeliveryTripResponse> listTrips(String statusCode, String search,
+                                               boolean hasFailed, int page, int size) {
+        // Lọc theo đơn thất bại: lấy tập tripId có link FAILED rồi lọc sau khi
+        // phân trang nên cần duyệt toàn bộ danh sách khớp điều kiện.
+        if (hasFailed) {
+            Set<String> failedTripIds = tripOrderRepository
+                    .findByDeliveryState(OrderDeliveryState.FAILED).stream()
+                    .map(DeliveryTripOrder::getTripId)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toCollection(LinkedHashSet::new));
+
+            List<DeliveryTrip> all = tripRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"));
+            if (statusCode != null && !statusCode.isBlank()) {
+                DeliveryTripStatus st = parseStatus(statusCode);
+                if (st != null) {
+                    all = all.stream().filter(t -> t.getStatus() == st).collect(Collectors.toList());
+                }
+            }
+            List<String> codes = parseTripSearchTokens(search);
+            if (!codes.isEmpty()) {
+                all = all.stream()
+                        .filter(t -> codes.stream().anyMatch(c -> t.getTripNumber() != null
+                                && (codes.size() == 1
+                                    ? t.getTripNumber().toLowerCase().contains(c.toLowerCase())
+                                    : t.getTripNumber().equalsIgnoreCase(c))))
+                        .collect(Collectors.toList());
+            }
+            List<DeliveryTrip> filtered = all.stream()
+                    .filter(t -> failedTripIds.contains(t.getId()))
+                    .collect(Collectors.toList());
+            Pageable pg = PageRequest.of(page, size);
+            int from = (int) Math.min(pg.getOffset(), filtered.size());
+            int to = Math.min(from + size, filtered.size());
+            return new PageImpl<>(filtered.subList(from, to), pg, filtered.size())
+                    .map(t -> toTripResponse(t, false));
+        }
+        return listTripsInternal(statusCode, search, page, size);
+    }
+
+    private Page<DeliveryTripResponse> listTripsInternal(String statusCode, String search, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<DeliveryTrip> trips;
 
@@ -1070,16 +1118,9 @@ public class DeliveryService {
      * Helper: sau khi tài xế xử lý xong 1 đơn, kiểm tra xem tất cả đơn trong
      * chuyến đã xong chưa.
      *
-     * Quy tắc chuyển trạng thái trip:
-     *  - Có đơn DELIVERED (giao thành công) + tất cả đơn khác đã xử lý xong
-     *    (RESCHEDULED/FAILED/UNREACHABLE) → COMPLETED
-     *  - KHÔNG có đơn DELIVERED nào, tất cả đã RESCHEDULED/FAILED → RESCHEDULED
-     *  - Có đơn UNREACHABLE (chờ tài xế) + còn PENDING → giữ nguyên status
-     *    (chuyến vẫn đang xử lý)
-     *  - Có PENDING (chưa xử lý) → giữ nguyên status
-     *
-     * LƯU Ý: Nếu trip có đơn RESCHEDULED → KHÔNG auto-COMPLETED. Phải để
-     * RESCHEDULED chờ giao lại.
+     * Quy tắc chuyển trạng thái trip — xem {@link #computeTripStatus(DeliveryTrip)}.
+     * Tóm tắt: chuyến chỉ chuyển sang RESCHEDULED khi CÒN đơn chờ giao lại;
+     * đơn giao thất bại (FAILED) là trạng thái cuối nên chuyến đóng lại.
      */
     private DeliveryActionResult finalizeTripAfterAction(DeliveryTrip t, String performedBy, String logMsg) {
         DeliveryTripStatus newStatus = computeTripStatus(t);
@@ -1117,10 +1158,13 @@ public class DeliveryService {
      *  1. Chuyến rỗng (không có đơn nào) → giữ status cũ.
      *  2. Còn PENDING/UNREACHABLE → giữ status cũ (PLANNING/SHIPPING).
      *     Nếu trip đang COMPLETED/CANCELLED mà có đơn PENDING mới → mở lại SHIPPING.
-     *  3. Không còn PENDING/UNREACHABLE + còn RESCHEDULED/FAILED:
-     *     - Có DELIVERED → SHIPPING (đang giao lại phần còn lại)
-     *     - Không có DELIVERED → RESCHEDULED
-     *  4. Tất cả DELIVERED → COMPLETED.
+     *  3. Còn RESCHEDULED (đơn sẽ được giao lại) → RESCHEDULED
+     *     (dù có đơn DELIVERED hay FAILED đi kèm — chuyến vẫn chờ giao lại).
+     *  4. Không còn đơn chờ giao lại (chỉ DELIVERED + FAILED) → COMPLETED.
+     *
+     * LƯU Ý: FAILED là trạng thái cuối (đơn đã chuyển RETURNED, CSKH xử lý thủ
+     * công) nên KHÔNG được giữ chuyến mãi ở RESCHEDULED/SHIPPING — nếu vậy các
+     * đơn giao thất bại sẽ bị ẩn khỏi màn hình admin.
      */
     public DeliveryTripStatus computeTripStatus(DeliveryTrip t) {
         int[] c = countStates(tripOrderRepository.findByTripIdOrderBySequenceAsc(t.getId()));
@@ -1142,16 +1186,14 @@ public class DeliveryService {
             }
             return t.getStatus();
         }
-        // Không còn PENDING/UNREACHABLE → kiểm tra còn RESCHEDULED/FAILED không
-        if (rescheduled > 0 || failed > 0) {
-            if (delivered > 0) {
-                // Có delivered + còn hoãn/thất bại → chuyến vẫn đang xử lý phần giao lại.
-                return DeliveryTripStatus.SHIPPING;
-            }
-            // Không delivered, tất cả rescheduled/failed → hoãn giao.
+        // Còn đơn RESCHEDULED → chuyến đang chờ giao lại. Đây là trạng thái
+        // DUY NHẤT đưa chuyến về RESCHEDULED: FAILED là trạng thái cuối nên
+        // không được giữ chuyến mở mãi (sẽ ẩn đơn thất bại khỏi admin).
+        if (rescheduled > 0) {
             return DeliveryTripStatus.RESCHEDULED;
         }
-        // Tất cả DELIVERED (và không còn đơn nào khác).
+        // Không còn đơn chờ giao lại — mọi đơn đã có kết quả cuối
+        // (DELIVERED và/hoặc FAILED) → chuyến đóng lại.
         return DeliveryTripStatus.COMPLETED;
     }
 
@@ -1592,22 +1634,24 @@ public class DeliveryService {
                 .nextDeliveryDate(t.getNextDeliveryDate())
                 .lastRescheduleAt(t.getLastRescheduleAt());
 
+        // Luôn tính counters (kể cả danh sách) để UI hiển thị được số đơn
+        // giao thất bại / hoãn ngay trên bảng mà không cần mở chi tiết.
+        List<DeliveryTripOrder> links = tripOrderRepository.findByTripIdOrderBySequenceAsc(t.getId());
+        int[] counters = countStates(links);
+        b.deliveredCount(counters[0]);
+        b.rescheduledCount(counters[1]);
+        b.failedCount(counters[2]);
+        b.pendingCount(counters[3]);
+        b.unreachableCount(counters[4]);
+
         if (withOrders) {
-            List<DeliveryTripOrder> links = tripOrderRepository.findByTripIdOrderBySequenceAsc(t.getId());
             List<TripOrderResponse> orders = new ArrayList<>();
-            int delivered = 0, rescheduled = 0, failed = 0, pending = 0;
             for (DeliveryTripOrder link : links) {
                 Order o = orderRepository.findById(link.getOrderId()).orElse(null);
                 if (o == null) continue;
 
                 OrderDeliveryState ds = link.getDeliveryState() == null
                         ? OrderDeliveryState.PENDING : link.getDeliveryState();
-                switch (ds) {
-                    case DELIVERED: delivered++; break;
-                    case RESCHEDULED: rescheduled++; break;
-                    case FAILED: failed++; break;
-                    default: pending++;
-                }
 
                 orders.add(TripOrderResponse.builder()
                         .orderId(o.getId())
@@ -1636,10 +1680,6 @@ public class DeliveryService {
                         .build());
             }
             b.orders(orders);
-            b.deliveredCount(delivered);
-            b.rescheduledCount(rescheduled);
-            b.failedCount(failed);
-            b.pendingCount(pending);
         }
         return b.build();
     }

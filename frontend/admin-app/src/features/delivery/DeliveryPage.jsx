@@ -17,6 +17,16 @@ const STATUS_LABELS = {
     CANCELLED:   { label: 'Đã hủy',       cls: 'status--cancelled' },
 };
 
+const TABS = [
+    { key: 'all', label: 'Tất cả' },
+    { key: 'PLANNING', label: 'Lên kế hoạch' },
+    { key: 'SHIPPING', label: 'Đang giao' },
+    { key: 'ARRIVED', label: 'Đã đến nơi' },
+    { key: 'RESCHEDULED', label: 'Hoãn giao' },
+    { key: 'COMPLETED', label: 'Hoàn thành' },
+    { key: 'FAILED_ONLY', label: 'Giao thất bại' },
+];
+
 function StatusBadge({ status }) {
     const info = STATUS_LABELS[status] || { label: status, cls: '' };
     return <span className={`trip-status-badge ${info.cls}`}>{info.label}</span>;
@@ -43,7 +53,10 @@ export default function DeliveryPage() {
         try {
             const params = { page, size: 20 };
             if (search.trim()) params.search = search.trim();
-            if (tab !== 'all') params.status = tab;
+            // Tab "Giao thất bại": lọc theo đơn có deliveryState=FAILED
+            // (không phải status chuyến) để luôn xem được đơn giao thất bại.
+            if (tab === 'FAILED_ONLY') params.hasFailed = true;
+            else if (tab !== 'all') params.status = tab;
             const data = await deliveryApi.listTrips(params);
             setTrips(data.items || []);
             setPagination({
@@ -178,8 +191,22 @@ export default function DeliveryPage() {
                 : '—',
         },
         {
-            key: 'totalOrders', header: 'Số đơn', width: 80, align: 'right',
-            render: (r) => formatNumber(r.totalOrders),
+            key: 'totalOrders', header: 'Số đơn', width: 110, align: 'right',
+            render: (r) => (
+                <div>
+                    <span>{formatNumber(r.totalOrders)}</span>
+                    {r.failedCount > 0 && (
+                        <div style={{ fontSize: 11, color: '#b91c1c', marginTop: 2 }}>
+                            ✗ {r.failedCount} thất bại
+                        </div>
+                    )}
+                    {r.rescheduledCount > 0 && (
+                        <div style={{ fontSize: 11, color: '#b45309', marginTop: 2 }}>
+                            ⏳ {r.rescheduledCount} hoãn
+                        </div>
+                    )}
+                </div>
+            ),
         },
         {
             key: 'totalWeightKg', header: 'Tải trọng (kg)', width: 110, align: 'right',
@@ -274,14 +301,14 @@ export default function DeliveryPage() {
             </header>
 
             <div className="delivery-tabs">
-                {['all', 'PLANNING', 'SHIPPING', 'ARRIVED', 'RESCHEDULED', 'COMPLETED'].map((t) => (
+                {TABS.map((t) => (
                     <button
-                        key={t}
+                        key={t.key}
                         type="button"
-                        className={`inv-tab ${tab === t ? 'is-active' : ''}`}
-                        onClick={() => setTab(t)}
+                        className={`inv-tab ${tab === t.key ? 'is-active' : ''}`}
+                        onClick={() => setTab(t.key)}
                     >
-                        {t === 'all' ? 'Tất cả' : STATUS_LABELS[t]?.label || t}
+                        {t.label}
                     </button>
                 ))}
             </div>
