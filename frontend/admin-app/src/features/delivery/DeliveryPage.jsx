@@ -24,9 +24,10 @@ const TABS = [
     { key: 'SHIPPING', label: 'Đang giao' },
     { key: 'ARRIVED', label: 'Đã đến nơi' },
     { key: 'RESCHEDULED', label: 'Hoãn giao' },
+    // Một tab duy nhất: lọc theo đơn FAILED (hasFailed=true) để phủ cả dữ
+    // liệu cũ (status=COMPLETED/RESCHEDULED) lẫn chuyến đã chuẩn hóa FAILED.
     { key: 'FAILED', label: 'Giao thất bại' },
     { key: 'COMPLETED', label: 'Hoàn thành' },
-    { key: 'FAILED_ONLY', label: 'Có đơn thất bại' },
 ];
 
 function StatusBadge({ status, failedCount }) {
@@ -60,7 +61,7 @@ export default function DeliveryPage() {
             if (search.trim()) params.search = search.trim();
             // Tab "Giao thất bại": lọc theo đơn có deliveryState=FAILED
             // (không phải status chuyến) để luôn xem được đơn giao thất bại.
-            if (tab === 'FAILED_ONLY') params.hasFailed = true;
+            if (tab === 'FAILED') params.hasFailed = true;
             else if (tab !== 'all') params.status = tab;
             const data = await deliveryApi.listTrips(params);
             setTrips(data.items || []);
