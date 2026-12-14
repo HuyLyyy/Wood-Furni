@@ -543,15 +543,38 @@ public class DeliveryService {
             orderRepository.save(o);
         }
 
-        // 9) Recompute status trip cũ (có thể cần chuyển sang RESCHEDULED
-        // hoặc COMPLETED tùy tình trạng còn lại).
-        // Gom các trip cũ unique rồi recompute.
+        // 9) Recompute / close old trips.
+        // Nếu chuyến cũ chỉ còn các link lịch sử (DELIVERED/FAILED) và KHÔNG
+        // còn đơn nào chờ giao lại, đóng chuyến (CANCELLED) thay vì để lại
+        // một chuyến "Hoãn giao"/"Hoàn thành" dư sau khi đã tạo trip mới.
+        // Nếu vẫn còn đơn RESCHEDULED/PENDING khác, recompute bình thường
+        // (giữ RESCHEDULED cho lần giao lại tiếp theo).
         Set<String> oldTripIds = oldRescheduleLinks.stream()
                 .map(DeliveryTripOrder::getTripId)
                 .collect(Collectors.toSet());
         for (String oldTripId : oldTripIds) {
             try {
-                recomputeTripStatus(oldTripId, createdByUserId);
+                DeliveryTrip oldTrip = tripRepository.findById(oldTripId).orElse(null);
+                if (oldTrip == null) continue;
+                if (oldTrip.getStatus() == DeliveryTripStatus.CANCELLED
+                        || oldTrip.getStatus() == DeliveryTripStatus.COMPLETED) continue;
+                int[] oldCounters = countStates(
+                        tripOrderRepository.findByTripIdOrderBySequenceAsc(oldTripId));
+                // [delivered, rescheduled, failed, pending, unreachable]
+                boolean stillWaiting = oldCounters[1] > 0
+                        || oldCounters[3] > 0 || oldCounters[4] > 0;
+                if (!stillWaiting) {
+                    oldTrip.setStatus(DeliveryTripStatus.CANCELLED);
+                    oldTrip.setCancelledAt(Instant.now());
+                    oldTrip.setCancelledBy(createdByUserId);
+                    oldTrip.setCancelReason("Đã tạo chuyến giao lại "
+                            + saved.getTripNumber() + " cho các đơn hoãn");
+                    tripRepository.save(oldTrip);
+                    log.info("[RescheduleTrip] Closed old trip {} ({}) after creating {}",
+                            oldTrip.getTripNumber(), oldTrip.getStatus(), saved.getTripNumber());
+                } else {
+                    recomputeTripStatus(oldTripId, createdByUserId);
+                }
             } catch (Exception e) {
                 log.warn("[RescheduleTrip] recompute old trip {} failed: {}", oldTripId, e.getMessage());
             }
@@ -1134,6 +1157,11 @@ public class DeliveryService {
         if (nowCompleted) {
             t.setCompletedAt(Instant.now());
         }
+        if (newStatus == DeliveryTripStatus.CANCELLED && t.getCancelledAt() == null) {
+            t.setCancelledAt(Instant.now());
+            t.setCancelReason(t.getCancelReason() != null
+                    ? t.getCancelReason() : "Không còn đơn chờ giao lại (đã tạo chuyến mới)");
+        }
         t.setStatus(newStatus);
         tripRepository.save(t);
 
@@ -1191,6 +1219,13 @@ public class DeliveryService {
             }
             return t.getStatus();
         }
+        // Chuyến đang RESCHEDULED nhưng không còn đơn nào chờ giao lại
+        // (đơn đã được chuyển sang trip mới) → chuyến cũ bị dư, đóng lại.
+        // Tránh trường hợp tab "Hoãn giao" còn mãi dù đã có trip giao lại.
+        if (t.getStatus() == DeliveryTripStatus.RESCHEDULED
+                && rescheduled == 0 && pending == 0 && unreachable == 0) {
+            return DeliveryTripStatus.CANCELLED;
+        }
         // Còn đơn RESCHEDULED → chuyến đang chờ giao lại (ưu tiên cao nhất).
         if (rescheduled > 0) {
             return DeliveryTripStatus.RESCHEDULED;
@@ -1238,6 +1273,11 @@ public class DeliveryService {
         if (newStatus == DeliveryTripStatus.COMPLETED && t.getCompletedAt() == null) {
             t.setCompletedAt(Instant.now());
         }
+        if (newStatus == DeliveryTripStatus.CANCELLED && t.getCancelledAt() == null) {
+            t.setCancelledAt(Instant.now());
+            t.setCancelReason(t.getCancelReason() != null
+                    ? t.getCancelReason() : "Không còn đơn chờ giao lại (đã tạo chuyến mới)");
+        }
         DeliveryTrip saved = tripRepository.save(t);
         log.warn("[DeliveryTrip] {} recompute by {}: {} -> {}", saved.getTripNumber(),
                 performedBy, oldStatus, newStatus);
@@ -1259,6 +1299,11 @@ public class DeliveryService {
                 t.setStatus(neu);
                 if (neu == DeliveryTripStatus.COMPLETED && t.getCompletedAt() == null) {
                     t.setCompletedAt(Instant.now());
+                }
+                if (neu == DeliveryTripStatus.CANCELLED && t.getCancelledAt() == null) {
+                    t.setCancelledAt(Instant.now());
+                    t.setCancelReason(t.getCancelReason() != null
+                            ? t.getCancelReason() : "Không còn đơn chờ giao lại (đã tạo chuyến mới)");
                 }
                 tripRepository.save(t);
                 log.warn("[DeliveryTrip] {} bulk recompute by {}: {} -> {}",
