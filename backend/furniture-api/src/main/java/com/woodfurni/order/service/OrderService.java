@@ -1080,6 +1080,7 @@ public class OrderService {
                 var st = trip.getStatus();
                 if (st == com.woodfurni.delivery.enums.DeliveryTripStatus.CANCELLED
                         || st == com.woodfurni.delivery.enums.DeliveryTripStatus.RESCHEDULED
+                        || st == com.woodfurni.delivery.enums.DeliveryTripStatus.FAILED
                         || st == com.woodfurni.delivery.enums.DeliveryTripStatus.COMPLETED) {
                     continue;
                 }
@@ -1104,13 +1105,20 @@ public class OrderService {
                 });
 
                 if (allDone) {
-                    trip.setStatus(com.woodfurni.delivery.enums.DeliveryTripStatus.COMPLETED);
+                    // Nếu có đơn giao thất bại → chuyến phải hiện "Giao thất bại",
+                    // không được auto gắn "Hoàn thành".
+                    boolean hasFailed = tripLinks.stream().anyMatch(link ->
+                            link.getDeliveryState() == com.woodfurni.delivery.enums.OrderDeliveryState.FAILED);
+                    var newStatus = hasFailed
+                            ? com.woodfurni.delivery.enums.DeliveryTripStatus.FAILED
+                            : com.woodfurni.delivery.enums.DeliveryTripStatus.COMPLETED;
+                    trip.setStatus(newStatus);
                     if (trip.getCompletedAt() == null) {
                         trip.setCompletedAt(java.time.Instant.now());
                     }
                     deliveryTripRepository.save(trip);
-                    log.info("[AutoCompleteTrip] Trip {} → COMPLETED (triggered by order {} DELIVERED, actor={})",
-                            trip.getTripNumber(), orderId, actorUserId);
+                    log.info("[AutoCompleteTrip] Trip {} → {} (triggered by order {} DELIVERED, actor={})",
+                            trip.getTripNumber(), newStatus, orderId, actorUserId);
                 }
             }
         } catch (Exception ex) {

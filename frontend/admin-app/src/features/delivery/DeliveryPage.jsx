@@ -13,6 +13,7 @@ const STATUS_LABELS = {
     SHIPPING:    { label: 'Đang giao',    cls: 'status--shipping'  },
     ARRIVED:     { label: 'Đã đến nơi',   cls: 'status--arrived'   },
     RESCHEDULED: { label: 'Hoãn giao',    cls: 'status--rescheduled' },
+    FAILED:      { label: 'Giao thất bại', cls: 'status--failed' },
     COMPLETED:   { label: 'Hoàn thành',   cls: 'status--completed' },
     CANCELLED:   { label: 'Đã hủy',       cls: 'status--cancelled' },
 };
@@ -23,12 +24,16 @@ const TABS = [
     { key: 'SHIPPING', label: 'Đang giao' },
     { key: 'ARRIVED', label: 'Đã đến nơi' },
     { key: 'RESCHEDULED', label: 'Hoãn giao' },
+    { key: 'FAILED', label: 'Giao thất bại' },
     { key: 'COMPLETED', label: 'Hoàn thành' },
-    { key: 'FAILED_ONLY', label: 'Giao thất bại' },
+    { key: 'FAILED_ONLY', label: 'Có đơn thất bại' },
 ];
 
-function StatusBadge({ status }) {
-    const info = STATUS_LABELS[status] || { label: status, cls: '' };
+function StatusBadge({ status, failedCount }) {
+    // Dữ liệu cũ có thể vẫn lưu COMPLETED dù có đơn fail — hiển thị thất bại
+    // để admin không nhầm rằng chuyến đã xử lý xong.
+    const effective = Number(failedCount) > 0 ? 'FAILED' : status;
+    const info = STATUS_LABELS[effective] || { label: effective, cls: '' };
     return <span className={`trip-status-badge ${info.cls}`}>{info.label}</span>;
 }
 
@@ -171,7 +176,7 @@ export default function DeliveryPage() {
             key: 'status', header: 'Trạng thái', width: 200,
             render: (r) => (
                 <div>
-                    <StatusBadge status={r.status} />
+                    <StatusBadge status={r.status} failedCount={r.failedCount} />
                     {r.rescheduleCount > 0 && (
                         <div style={{ fontSize: 11, color: '#b45309', marginTop: 4 }}>
                             ⚠ Hoãn {r.rescheduleCount} lần

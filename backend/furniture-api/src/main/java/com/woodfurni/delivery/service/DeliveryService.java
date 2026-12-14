@@ -817,11 +817,14 @@ public class DeliveryService {
             throw new IllegalStateException(sb.toString());
         }
 
-        t.setStatus(DeliveryTripStatus.COMPLETED);
+        // Dùng rule chung: nếu có đơn FAILED → chuyến sang FAILED (đỏ),
+        // chỉ COMPLETED khi mọi đơn đều giao thành công.
+        DeliveryTripStatus newStatus = computeTripStatus(t);
+        t.setStatus(newStatus);
         t.setCompletedAt(Instant.now());
 
         DeliveryTrip saved = tripRepository.save(t);
-        log.info("[DeliveryTrip] {} completed by {}", saved.getTripNumber(), performedBy);
+        log.info("[DeliveryTrip] {} completed by {} -> status {}", saved.getTripNumber(), performedBy, newStatus);
 
         return toTripResponse(saved, true);
     }
@@ -1070,7 +1073,9 @@ public class DeliveryService {
                 .orElseThrow(() -> new EntityNotFoundException("DeliveryTrip not found: " + tripId));
         if (t.getStatus() != DeliveryTripStatus.SHIPPING
                 && t.getStatus() != DeliveryTripStatus.ARRIVED
-                && t.getStatus() != DeliveryTripStatus.RESCHEDULED) {
+                && t.getStatus() != DeliveryTripStatus.RESCHEDULED
+                && t.getStatus() != DeliveryTripStatus.FAILED
+                && t.getStatus() != DeliveryTripStatus.COMPLETED) {
             throw new IllegalStateException(
                     "Chuyến ở trạng thái " + t.getStatus() + " — không thể đánh dấu thất bại.");
         }
@@ -1186,14 +1191,16 @@ public class DeliveryService {
             }
             return t.getStatus();
         }
-        // Còn đơn RESCHEDULED → chuyến đang chờ giao lại. Đây là trạng thái
-        // DUY NHẤT đưa chuyến về RESCHEDULED: FAILED là trạng thái cuối nên
-        // không được giữ chuyến mở mãi (sẽ ẩn đơn thất bại khỏi admin).
+        // Còn đơn RESCHEDULED → chuyến đang chờ giao lại (ưu tiên cao nhất).
         if (rescheduled > 0) {
             return DeliveryTripStatus.RESCHEDULED;
         }
-        // Không còn đơn chờ giao lại — mọi đơn đã có kết quả cuối
-        // (DELIVERED và/hoặc FAILED) → chuyến đóng lại.
+        // Có đơn giao thất bại → phải hiện "Giao thất bại", KHÔNG được hiện
+        // "Hoàn thành" nếu không admin sẽ tưởng chuyến đã xử lý xong.
+        if (failed > 0) {
+            return DeliveryTripStatus.FAILED;
+        }
+        // Mọi đơn đều giao thành công.
         return DeliveryTripStatus.COMPLETED;
     }
 

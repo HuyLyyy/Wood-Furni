@@ -11,6 +11,7 @@ const TRIP_STATUS_LABELS = {
     SHIPPING:    { label: 'Đang giao',      cls: 'status--shipping' },
     ARRIVED:     { label: 'Đã đến nơi',     cls: 'status--arrived' },
     RESCHEDULED: { label: 'Hoãn giao',      cls: 'status--rescheduled' },
+    FAILED:      { label: 'Giao thất bại',  cls: 'status--failed' },
     COMPLETED:   { label: 'Hoàn thành',     cls: 'status--completed' },
     CANCELLED:   { label: 'Đã hủy',         cls: 'status--cancelled' },
 };
@@ -32,8 +33,9 @@ const REASON_LABELS = {
     OTHER:        'Khác (ghi rõ bên dưới)',
 };
 
-function TripStatusBadge({ status }) {
-    const info = TRIP_STATUS_LABELS[status] || { label: status, cls: '' };
+function TripStatusBadge({ status, failedCount }) {
+    const effective = Number(failedCount) > 0 ? 'FAILED' : status;
+    const info = TRIP_STATUS_LABELS[effective] || { label: effective, cls: '' };
     return <span className={`trip-status-badge ${info.cls}`}>{info.label}</span>;
 }
 
@@ -235,7 +237,7 @@ export default function TripDetailModal({ tripId, onClose, onChange }) {
                             <div>
                                 <h3>{trip.tripNumber}</h3>
                                 <div style={{ marginTop: 6 }}>
-                                    <TripStatusBadge status={tripStatus} />
+                                    <TripStatusBadge status={tripStatus} failedCount={trip.failedCount} />
                                     {trip.arrivedAt && (
                                         <span style={{ marginLeft: 8, fontSize: 12, color: '#64748b' }}>
                                             • Đến nơi: {formatDateTime(trip.arrivedAt)}
