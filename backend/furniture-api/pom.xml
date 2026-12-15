@@ -181,8 +181,34 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
                     <argLine>-Dnet.bytebuddy.experimental=true</argLine>
+                    <systemPropertyVariables>
+                        <de.flapdoodle.mongodb.embedded.version>${flapdoodle.mongo.version}</de.flapdoodle.mongodb.embedded.version>
+                    </systemPropertyVariables>
                 </configuration>
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Flapdoodle 4.11.0 cannot resolve MongoDB 7.0.5 on Windows
+             (no package mapping). 7.0.2 is the latest 7.0 release it maps. -->
+        <profile>
+            <id>windows-test-mongo</id>
+            <activation>
+                <os><family>windows</family></os>
+            </activation>
+            <properties>
+                <flapdoodle.mongo.version>7.0.2</flapdoodle.mongo.version>
+            </properties>
+        </profile>
+        <profile>
+            <id>non-windows-test-mongo</id>
+            <activation>
+                <os><family>!windows</family></os>
+            </activation>
+            <properties>
+                <flapdoodle.mongo.version>7.0.5</flapdoodle.mongo.version>
+            </properties>
+        </profile>
+    </profiles>
 </project>

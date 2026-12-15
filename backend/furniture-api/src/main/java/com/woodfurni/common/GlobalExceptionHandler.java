@@ -3,7 +3,10 @@ package com.woodfurni.common;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -148,6 +151,30 @@ public class GlobalExceptionHandler {
         log.warn("Malformed request body: {}", rootMsg);
         ApiResponse<Object> response = ApiResponse.error(message);
         return ResponseEntity.badRequest().body(response);
+    }
+
+    /**
+     * Missing required query parameters are a client error (400), never 500.
+     */
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiResponse<Object>> handleMissingParameter(
+            MissingServletRequestParameterException ex) {
+        ApiResponse<Object> response = ApiResponse.error(
+                "Thiếu tham số bắt buộc: " + ex.getParameterName());
+        return ResponseEntity.badRequest().body(response);
+    }
+
+    /**
+     * Let Spring Security translate authorization failures. Catching these in
+     * the generic handler turns every 401/403 into a misleading HTTP 500.
+     */
+    @ExceptionHandler({AccessDeniedException.class, AuthenticationException.class})
+    public ResponseEntity<ApiResponse<Object>> handleSecurityException(Exception ex) {
+        boolean authenticated = ex instanceof AccessDeniedException;
+        ApiResponse<Object> response = ApiResponse.error(
+                authenticated ? "Forbidden" : "Unauthorized");
+        return ResponseEntity.status(authenticated ? HttpStatus.FORBIDDEN : HttpStatus.UNAUTHORIZED)
+                .body(response);
     }
 
     /**

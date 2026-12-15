@@ -3,8 +3,12 @@
  */
 import { http, HttpResponse } from 'msw';
 
+// Keep in sync with the baseURL pinned in src/test/setup.js (3001).
+// Vitest's env sets 3000 for app code, but MSW handlers must match the
+// axios instance that setup.js actually patches.
 export const API_BASE =
-    import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api/v1';
+    (typeof process !== 'undefined' && process.env?.VITEST_TEST_API_BASE)
+    || 'http://localhost:3001/api/v1';
 
 export const ok = (data, message = 'OK') =>
     HttpResponse.json({

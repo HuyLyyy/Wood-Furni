@@ -5,12 +5,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -45,7 +47,7 @@ class RbacIntegrationTest {
     @Test
     @DisplayName("CUSTOMER gọi GET /admin/dashboard/summary - expect HTTP 403")
     void customer_DashboardEndpoint_Forbidden() throws Exception {
-        mockMvc.perform(get("/api/v1/admin/dashboard/summary")
+        mockMvc.perform(get("/admin/dashboard/summary")
                         .with(user(ANY_USER_ID).roles("CUSTOMER")))
                 .andExpect(status().isForbidden());
     }
@@ -57,7 +59,7 @@ class RbacIntegrationTest {
     @Test
     @DisplayName("WAREHOUSE gọi POST /orders/checkout - expect HTTP 403")
     void warehouse_CheckoutEndpoint_Forbidden() throws Exception {
-        mockMvc.perform(post("/api/v1/orders/checkout")
+        mockMvc.perform(post("/orders/checkout")
                         .with(user(ANY_USER_ID).roles("WAREHOUSE"))
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content("{\"addressId\":\"addr-fake\",\"paymentMethod\":\"COD\"}"))
@@ -72,10 +74,15 @@ class RbacIntegrationTest {
     @Test
     @DisplayName("CONTENT gọi PATCH /inventory/{id}/adjust - expect HTTP 403")
     void content_InventoryAdjustEndpoint_Forbidden() throws Exception {
-        mockMvc.perform(patch("/api/v1/inventory/prod-fake/adjust")
-                        .with(user(ANY_USER_ID).roles("CONTENT"))
-                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                        .content("{\"delta\":1,\"reason\":\"restock\"}"))
+        MockMultipartFile evidence = new MockMultipartFile(
+                "evidence", "evidence.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                new byte[]{1, 2, 3});
+        mockMvc.perform(multipart("/inventory/prod-fake/adjust")
+                        .file(evidence)
+                        .param("reasonCode", "RESTOCK")
+                        .param("delta", "1")
+                        .with(request -> { request.setMethod("PATCH"); return request; })
+                        .with(user(ANY_USER_ID).roles("CONTENT")))
                 .andExpect(status().isForbidden());
     }
 
@@ -87,7 +94,7 @@ class RbacIntegrationTest {
     @Test
     @DisplayName("SALES gọi POST /categories - expect HTTP 403")
     void sales_CategoryCreateEndpoint_Forbidden() throws Exception {
-        mockMvc.perform(post("/api/v1/categories")
+        mockMvc.perform(post("/categories")
                         .with(user(ANY_USER_ID).roles("SALES"))
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Phòng khách\",\"slug\":\"phong-khach\",\"environment\":\"INDOOR\"}"))
@@ -101,7 +108,7 @@ class RbacIntegrationTest {
     @Test
     @DisplayName("Anonymous request tới protected endpoint - expect HTTP 401")
     void anonymous_ProtectedEndpoint_Unauthorized() throws Exception {
-        mockMvc.perform(get("/api/v1/admin/dashboard/summary"))
+        mockMvc.perform(get("/admin/dashboard/summary"))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -115,7 +122,7 @@ class RbacIntegrationTest {
     @Test
     @DisplayName("SALES gọi PATCH /orders/{id}/status - expect 404 (không phải 403, đúng spec)")
     void sales_OrderStatusEndpoint_Authorized() throws Exception {
-        mockMvc.perform(patch("/api/v1/orders/order-nonexistent/status")
+        mockMvc.perform(patch("/orders/order-nonexistent/status")
                         .with(user(ANY_USER_ID).roles("SALES"))
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content("{\"status\":\"CONFIRMED\"}"))

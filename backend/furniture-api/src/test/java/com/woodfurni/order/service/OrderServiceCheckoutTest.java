@@ -202,7 +202,9 @@ class OrderServiceCheckoutTest {
             assertNotNull(result);
             assertEquals("order-1", result.getId());
             assertEquals(OrderStatus.PENDING, result.getStatus());
-            assertEquals(PaymentStatus.SUCCESS, result.getPaymentStatus());
+            // Order.paymentStatus uses the legacy PAID/UNPAID vocabulary;
+            // gateway SUCCESS is mapped to PAID before reaching the response.
+            assertEquals(PaymentStatus.PAID, result.getPaymentStatus());
 
             assertEquals(new BigDecimal("112000"), result.getShippingFee());
             assertEquals(new BigDecimal("1412000"), result.getTotalAmount());
@@ -476,7 +478,8 @@ class OrderServiceCheckoutTest {
             assertEquals(new BigDecimal("400000"), result.getShippingFee());
             assertEquals(new BigDecimal("1700000"), result.getTotalAmount());
             assertNotNull(result.getPaymentStatus(), "paymentStatus must be set");
-            verify(orderRepository).save(any(Order.class));
+            // OrderService saves twice: initial PENDING order + final status/tracking update
+            verify(orderRepository, times(2)).save(any(Order.class));
         }
     }
 }

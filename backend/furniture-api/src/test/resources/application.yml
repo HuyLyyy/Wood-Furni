@@ -1,0 +1,14 @@
+# =============================================================================
+# WOODFURNI - Default test classpath configuration
+# =============================================================================
+# Loaded for tests that do NOT set @ActiveProfiles("test").
+# Keep the embedded MongoDB version in sync with src/test/resources/application-test.yml
+# so flapdoodle never falls back to its own incompatible default.
+de:
+  flapdoodle:
+    mongodb:
+      embedded:
+        # 7.0.5 is the canonical version. Flapdoodle 4.11.0 has no Windows
+        # package mapping for 7.0.5, so the Windows Maven profile overrides
+        # this system property with 7.0.2 (same 7.0 series, supported).
+        version: ${de.flapdoodle.mongodb.embedded.version:7.0.5}

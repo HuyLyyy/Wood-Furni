@@ -108,7 +108,7 @@ class InventoryServiceTest {
         when(mongoTemplate.findOne(any(Query.class), eq(Inventory.class)))
                 .thenReturn(null);
 
-        assertThrows(EntityNotFoundException.class,
+        assertThrows(InsufficientStockException.class,
                 () -> inventoryService.reserve(PRODUCT_ID, 1));
 
         verify(mongoTemplate, never())
@@ -122,6 +122,8 @@ class InventoryServiceTest {
     @Test
     @DisplayName("release(reserved=5, qty=2) - quantityReserved giảm 2, không throw")
     void release_ValidAmount_Succeeds() {
+        when(mongoTemplate.findOne(any(Query.class), eq(Inventory.class)))
+                .thenReturn(inv(10, 5));
         when(mongoTemplate.findAndModify(any(Query.class), any(Update.class), eq(Inventory.class)))
                 .thenReturn(inv(10, 3)); // sau release: reserved = 5 - 2 = 3
 
@@ -141,6 +143,8 @@ class InventoryServiceTest {
     @Test
     @DisplayName("release(reserved=2, qty=5) - findAndModify trả null, throw InsufficientStockException")
     void release_ExceedsReserved_Throws() {
+        when(mongoTemplate.findOne(any(Query.class), eq(Inventory.class)))
+                .thenReturn(inv(10, 5)); // precheck passes; atomic query fails (race)
         when(mongoTemplate.findAndModify(any(Query.class), any(Update.class), eq(Inventory.class)))
                 .thenReturn(null);
 
@@ -157,6 +161,8 @@ class InventoryServiceTest {
     @Test
     @DisplayName("commit(qty=2) - Update chứa cả quantityOnHand và quantityReserved decrement")
     void commit_DeductsBothOnHandAndReserved() {
+        when(mongoTemplate.findOne(any(Query.class), eq(Inventory.class)))
+                .thenReturn(inv(10, 2));
         when(mongoTemplate.findAndModify(any(Query.class), any(Update.class), eq(Inventory.class)))
                 .thenReturn(inv(8, 0)); // sau commit: onHand=8, reserved=0
 
@@ -169,12 +175,35 @@ class InventoryServiceTest {
         assertTrue(updateJson.contains("quantityReserved"));
     }
 
+    @Test
+    void commit_DoesNotRepublishDraftOrDiscontinuedProducts() {
+        for (var status : java.util.List.of(
+                com.woodfurni.catalog.product.enums.ProductStatus.DRAFT,
+                com.woodfurni.catalog.product.enums.ProductStatus.DISCONTINUED)) {
+            var product = com.woodfurni.catalog.product.model.Product.builder()
+                    .id(PRODUCT_ID).status(status).build();
+            when(productRepository.findById(PRODUCT_ID)).thenReturn(Optional.of(product));
+            when(mongoTemplate.findOne(any(Query.class), eq(Inventory.class)))
+                    .thenReturn(inv(10, 2), inv(2, 1));
+            when(mongoTemplate.findAndModify(any(Query.class), any(Update.class), eq(Inventory.class)))
+                    .thenReturn(inv(8, 0), inv(0, 0));
+
+            inventoryService.commit(PRODUCT_ID, 1);
+            assertEquals(status, product.getStatus());
+            inventoryService.commit(PRODUCT_ID, 1);
+            assertEquals(status, product.getStatus());
+        }
+        verify(productRepository, never()).save(any());
+    }
+
     // ============================================================
     // TC-INV-04b — commit khi không đủ reserved
     // ============================================================
     @Test
     @DisplayName("commit khi reserved < qty - findAndModify trả null, throw InsufficientStockException")
     void commit_InsufficientReserved_Throws() {
+        when(mongoTemplate.findOne(any(Query.class), eq(Inventory.class)))
+                .thenReturn(inv(10, 10)); // precheck passes; atomic query fails (race)
         when(mongoTemplate.findAndModify(any(Query.class), any(Update.class), eq(Inventory.class)))
                 .thenReturn(null);
 

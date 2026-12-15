@@ -328,7 +328,10 @@ public class OrderService {
                     savedOrder.getTotalAmount());
 
             // --- Step 12: Return response ---
-            return toResponse(savedOrder, request.getPaymentMethod(), payment.getStatus());
+            // Return the ORDER's payment status (legacy PAID/UNPAID vocabulary),
+            // not the raw gateway status (SUCCESS/PENDING) — API consumers expect
+            // Order.paymentStatus, as documented in PaymentStatus.
+            return toResponse(savedOrder, request.getPaymentMethod(), savedOrder.getPaymentStatus());
 
         } catch (InsufficientStockException e) {
             log.warn("Checkout failed - insufficient stock: {}", e.getMessage());
@@ -1487,7 +1490,14 @@ public class OrderService {
                 payment = paymentService.getByOrderId(order.getId());
                 if (payment != null) {
                     paymentMethod = payment.getMethod();
-                    paymentStatus = payment.getStatus();
+                    // Map gateway vocabulary (SUCCESS/PENDING) to the order's
+                    // legacy payment vocabulary (PAID/UNPAID) consistently with
+                    // checkout(). Otherwise the checkout response says SUCCESS
+                    // while the persisted order and every later list say PAID.
+                    paymentStatus = payment.getStatus() == PaymentStatus.SUCCESS
+                            ? PaymentStatus.PAID
+                            : (payment.getStatus() == PaymentStatus.PENDING
+                                ? PaymentStatus.UNPAID : payment.getStatus());
                 }
             } catch (Exception ignored) {
                 // Payment lookup is best-effort. An order can legitimately exist

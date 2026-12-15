@@ -37,7 +37,9 @@ de:
   flapdoodle:
     mongodb:
       embedded:
-        version: 7.0.5
+        # See src/test/resources/application.yml — Windows profile in pom.xml
+        # overrides with 7.0.2 because flapdoodle 4.11.0 has no 7.0.5 Windows package.
+        version: ${de.flapdoodle.mongodb.embedded.version:7.0.5}
 
 jwt:
   secret: ${JWT_SECRET:test-secret-key-must-be-at-least-32-characters-long-for-hs256}
@@ -46,8 +48,12 @@ jwt:
 
 server:
   port: 0
+  # No context-path in tests: MockMvc request paths already include /api/v1
+  # (see RbacIntegrationTest / CheckoutFlowIntegrationTest). Setting
+  # server.servlet.context-path here would duplicate the prefix and make
+  # controllers unresolved (NoResourceFoundException → HTTP 500).
   servlet:
-    context-path: /api/v1
+    context-path:
 
 gateway:
   base-url: http://localhost:0

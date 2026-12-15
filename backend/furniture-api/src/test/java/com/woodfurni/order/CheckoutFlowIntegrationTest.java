@@ -169,14 +169,16 @@ class CheckoutFlowIntegrationTest {
                 .paymentMethod(PaymentMethod.SANDBOX_CARD)
                 .build();
 
-        mockMvc.perform(post("/api/v1/orders/checkout")
+        mockMvc.perform(post("/orders/checkout")
                         .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
                                 .user(customer.getId()).roles("CUSTOMER"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(req)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.status").value("CONFIRMED"))
+                // Checkout luôn tạo đơn ở PENDING; SANDBOX chỉ set paymentStatus=PAID.
+                // Chuyển PENDING → CONFIRMED là bước riêng của SALES/ADMIN.
+                .andExpect(jsonPath("$.data.status").value("PENDING"))
                 .andExpect(jsonPath("$.data.paymentStatus").value("PAID"))
                 .andExpect(jsonPath("$.data.orderNumber").exists());
 
@@ -218,7 +220,7 @@ class CheckoutFlowIntegrationTest {
                 .paymentMethod(PaymentMethod.SANDBOX_CARD)
                 .build();
 
-        mockMvc.perform(post("/api/v1/orders/checkout")
+        mockMvc.perform(post("/orders/checkout")
                         .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
                                 .user(customer.getId()).roles("CUSTOMER"))
                         .contentType(MediaType.APPLICATION_JSON)
