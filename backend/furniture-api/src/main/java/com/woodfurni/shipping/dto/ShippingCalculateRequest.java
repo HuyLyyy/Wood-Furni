@@ -20,9 +20,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ShippingCalculateRequest {
 
-    @NotBlank(message = "City is required")
+    @NotBlank(message = "Tỉnh/thành phố là bắt buộc")
     private String city;
 
-    @NotBlank(message = "District is required")
+    @NotBlank(message = "Quận/huyện là bắt buộc")
     private String district;
 }

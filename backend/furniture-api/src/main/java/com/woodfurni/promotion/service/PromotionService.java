@@ -142,7 +142,7 @@ public class PromotionService {
         Promotion result = mongoTemplate.findAndModify(query, update, Promotion.class);
 
         if (result == null) {
-            throw new EntityNotFoundException("Promotion not found: " + code);
+            throw new EntityNotFoundException("Không tìm thấy khuyến mãi: " + code);
         }
     }
 
@@ -180,17 +180,17 @@ public class PromotionService {
         String code = request.getCode().trim().toUpperCase();
 
         if (promotionRepository.existsByCode(code)) {
-            throw new IllegalArgumentException("Promotion code already exists: " + code);
+            throw new IllegalArgumentException("Mã khuyến mãi đã tồn tại: " + code);
         }
 
         if (request.getEndDate() != null && request.getStartDate() != null
                 && request.getEndDate().isBefore(request.getStartDate())) {
-            throw new IllegalArgumentException("End date must be after start date");
+            throw new IllegalArgumentException("Ngày kết thúc phải sau ngày bắt đầu");
         }
 
         if (request.getType() == PromotionType.PERCENTAGE
                 && request.getValue().compareTo(BigDecimal.valueOf(100)) > 0) {
-            throw new IllegalArgumentException("Percentage value cannot exceed 100");
+            throw new IllegalArgumentException("Giá trị phần trăm không được vượt quá 100");
         }
 
         Promotion promotion = Promotion.builder()
@@ -212,12 +212,12 @@ public class PromotionService {
 
     public PromotionResponse update(String id, PromotionRequest request) {
         Promotion promotion = promotionRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Promotion not found: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy khuyến mãi: " + id));
 
         if (request.getCode() != null && !request.getCode().equalsIgnoreCase(promotion.getCode())) {
             String newCode = request.getCode().trim().toUpperCase();
             if (promotionRepository.existsByCode(newCode)) {
-                throw new IllegalArgumentException("Promotion code already exists: " + newCode);
+                throw new IllegalArgumentException("Mã khuyến mãi đã tồn tại: " + newCode);
             }
             promotion.setCode(newCode);
         }
@@ -248,7 +248,7 @@ public class PromotionService {
                 promotion.setStatus(PromotionStatus.valueOf(request.getStatus()));
             } catch (IllegalArgumentException ex) {
                 throw new IllegalArgumentException(
-                        "Invalid promotion status: " + request.getStatus());
+                        "Trạng thái khuyến mãi không hợp lệ: " + request.getStatus());
             }
         }
 
@@ -258,7 +258,7 @@ public class PromotionService {
 
     public PromotionResponse getById(String id) {
         Promotion promotion = promotionRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Promotion not found: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy khuyến mãi: " + id));
         return toResponse(promotion);
     }
 
@@ -270,7 +270,7 @@ public class PromotionService {
 
     public PromotionResponse changeStatus(String id, PromotionStatus newStatus) {
         Promotion promotion = promotionRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Promotion not found: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy khuyến mãi: " + id));
 
         promotion.setStatus(newStatus);
         Promotion saved = promotionRepository.save(promotion);
@@ -279,7 +279,7 @@ public class PromotionService {
 
     public void delete(String id) {
         if (!promotionRepository.existsById(id)) {
-            throw new EntityNotFoundException("Promotion not found: " + id);
+            throw new EntityNotFoundException("Không tìm thấy khuyến mãi: " + id);
         }
         promotionRepository.deleteById(id);
     }

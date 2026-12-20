@@ -32,7 +32,7 @@ export default function PrivacyPolicyPage() {
                     Công ty [...] — Thương hiệu Woodfurni / Mộc Việt Furniture<br />
                     Địa chỉ: [...]<br />
                     MST: [...]<br />
-                    Hotline: [...]<br />
+                    Đường dây nóng: [...]<br />
                     Email bảo vệ dữ liệu: <strong>privacy@woodfurni.vn</strong>
                 </div>
             </section>
@@ -63,7 +63,7 @@ export default function PrivacyPolicyPage() {
                 <ul>
                     <li>Tạo và bảo vệ tài khoản (JWT + refresh token).</li>
                     <li>Xử lý đơn từ PENDING → CONFIRMED → PROCESSING → SHIPPING → DELIVERED.</li>
-                    <li>Tính phí ship theo km, áp voucher, điều xe + thợ lắp ráp.</li>
+                    <li>Tính phí vận chuyển theo km, áp mã giảm giá, điều xe + thợ lắp ráp.</li>
                     <li>Gửi thông báo realtime về trạng thái đơn, cảnh báo tồn kho, chăm sóc / tư vấn, chống gian lận.</li>
                 </ul>
             </section>

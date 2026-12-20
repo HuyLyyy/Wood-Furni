@@ -24,8 +24,8 @@ export const STATUSES_FOR_FILTER = [
 
 export const PAYMENT_METHODS = [
     { value: 'COD', label: 'Thanh toán khi nhận hàng (COD)', description: 'Bạn sẽ trả tiền khi nhận được hàng' },
-    { value: 'SANDBOX_CARD', label: 'Thẻ tín dụng (Sandbox)', description: 'Mô phỏng — thanh toán tự động thành công' },
-    { value: 'SANDBOX_WALLET', label: 'Ví điện tử (Sandbox)', description: 'Mô phỏng — thanh toán tự động thành công' },
+    { value: 'SANDBOX_CARD', label: 'Thẻ tín dụng (mô phỏng)', description: 'Mô phỏng — thanh toán tự động thành công' },
+    { value: 'SANDBOX_WALLET', label: 'Ví điện tử (mô phỏng)', description: 'Mô phỏng — thanh toán tự động thành công' },
 ];
 
 export const PAYMENT_STATUS = {

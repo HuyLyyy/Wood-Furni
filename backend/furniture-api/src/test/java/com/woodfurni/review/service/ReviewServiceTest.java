@@ -110,7 +110,7 @@ class ReviewServiceTest {
                 () -> reviewService.create(USER_ID, PRODUCT_ID, ORDER_ID, 5, "Great product!")
         );
 
-        assertEquals("Order not found: " + ORDER_ID, ex.getMessage());
+        assertEquals("Không tìm thấy đơn hàng: " + ORDER_ID, ex.getMessage());
         assertEquals(ORDER_ID, ex.getOrderId());
 
         // Validation stopped at CHECK 1 — no further DB calls
@@ -136,7 +136,7 @@ class ReviewServiceTest {
                 () -> reviewService.create(USER_ID, PRODUCT_ID, ORDER_ID, 5, "Nice!")
         );
 
-        assertEquals("Order does not belong to this user", ex.getMessage());
+        assertEquals("Đơn hàng không thuộc về người dùng này", ex.getMessage());
 
         // Validation stopped at CHECK 2 — no further checks
         verify(orderRepository, times(1)).findById(ORDER_ID);
@@ -160,7 +160,7 @@ class ReviewServiceTest {
                 () -> reviewService.create(USER_ID, PRODUCT_ID, ORDER_ID, 5, "Good!")
         );
 
-        assertTrue(ex.getMessage().contains("Only delivered orders can be reviewed"));
+        assertTrue(ex.getMessage().contains("Chỉ đơn đã giao mới được đánh giá"));
         assertTrue(ex.getMessage().contains("CONFIRMED"));
 
         // Validation stopped at CHECK 3
@@ -185,7 +185,7 @@ class ReviewServiceTest {
                 () -> reviewService.create(USER_ID, PRODUCT_ID, ORDER_ID, 5, "Nice!")
         );
 
-        assertTrue(ex.getMessage().contains("This product was not in order"));
+        assertTrue(ex.getMessage().contains("Sản phẩm này không có trong đơn hàng"));
         assertTrue(ex.getMessage().contains("ORD-" + ORDER_ID));
 
         // Validation stopped at CHECK 4
@@ -212,7 +212,7 @@ class ReviewServiceTest {
                 () -> reviewService.create(USER_ID, PRODUCT_ID, ORDER_ID, 5, "Amazing!")
         );
 
-        assertEquals("You have already reviewed this product for this order", ex.getMessage());
+        assertEquals("Bạn đã đánh giá sản phẩm này cho đơn hàng này rồi", ex.getMessage());
 
         // Validation stopped at CHECK 5 — no save
         verify(reviewRepository, never()).save(any());
@@ -283,7 +283,7 @@ class ReviewServiceTest {
                 () -> reviewService.create(USER_ID, PRODUCT_ID, ORDER_ID, 5, "OK")
         );
 
-        assertTrue(ex.getMessage().contains("Only delivered orders can be reviewed"));
+        assertTrue(ex.getMessage().contains("Chỉ đơn đã giao mới được đánh giá"));
         assertTrue(ex.getMessage().contains("CANCELLED"));
     }
 

@@ -46,7 +46,7 @@ public class UserController {
             @AuthenticationPrincipal UserDetails userDetails) {
         String userId = userDetails.getUsername();
         var user = userRepository.findById(userId)
-                .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy người dùng: " + userId));
         return ResponseEntity.ok(ApiResponse.success(user.getAddresses()));
     }
 
@@ -59,7 +59,7 @@ public class UserController {
         String userId = userDetails.getUsername();
         var userOpt = userRepository.findById(userId);
         if (userOpt.isEmpty()) {
-            throw new EntityNotFoundException("User not found: " + userId);
+            throw new EntityNotFoundException("Không tìm thấy người dùng: " + userId);
         }
 
         var user = userOpt.get();
@@ -103,7 +103,7 @@ public class UserController {
         String userId = userDetails.getUsername();
         var userOpt = userRepository.findById(userId);
         if (userOpt.isEmpty()) {
-            throw new EntityNotFoundException("User not found: " + userId);
+            throw new EntityNotFoundException("Không tìm thấy người dùng: " + userId);
         }
 
         var user = userOpt.get();
@@ -116,7 +116,7 @@ public class UserController {
         }
 
         if (target == null) {
-            throw new EntityNotFoundException("Address not found: " + addressId);
+            throw new EntityNotFoundException("Không tìm thấy địa chỉ: " + addressId);
         }
 
         // If this becomes default, clear existing defaults
@@ -145,18 +145,18 @@ public class UserController {
         String userId = userDetails.getUsername();
         var userOpt = userRepository.findById(userId);
         if (userOpt.isEmpty()) {
-            throw new EntityNotFoundException("User not found: " + userId);
+            throw new EntityNotFoundException("Không tìm thấy người dùng: " + userId);
         }
 
         var user = userOpt.get();
         boolean removed = user.getAddresses().removeIf(a -> addressId.equals(a.getId()));
 
         if (!removed) {
-            throw new EntityNotFoundException("Address not found: " + addressId);
+            throw new EntityNotFoundException("Không tìm thấy địa chỉ: " + addressId);
         }
 
         userRepository.save(user);
-        return ResponseEntity.ok(ApiResponse.success("Address deleted", null));
+        return ResponseEntity.ok(ApiResponse.success("Đã xóa địa chỉ", null));
     }
 
     /**

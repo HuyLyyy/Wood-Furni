@@ -51,7 +51,7 @@ public class MaterialController {
     public ResponseEntity<ApiResponse<MaterialResponse>> create(
             @Valid @RequestBody MaterialRequest request) {
         MaterialResponse created = materialService.create(request);
-        return ResponseEntity.ok(ApiResponse.success("Material created successfully", created));
+        return ResponseEntity.ok(ApiResponse.success("Đã tạo chất liệu", created));
     }
 
     @PutMapping("/{id}")
@@ -61,7 +61,7 @@ public class MaterialController {
             @PathVariable String id,
             @Valid @RequestBody MaterialRequest request) {
         MaterialResponse updated = materialService.update(id, request);
-        return ResponseEntity.ok(ApiResponse.success("Material updated successfully", updated));
+        return ResponseEntity.ok(ApiResponse.success("Đã cập nhật chất liệu", updated));
     }
 
     @DeleteMapping("/{id}")
@@ -69,6 +69,6 @@ public class MaterialController {
     @Operation(summary = "Delete a material", description = "CONTENT and ADMIN only", security = @SecurityRequirement(name = "bearerAuth"))
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable String id) {
         materialService.delete(id);
-        return ResponseEntity.ok(ApiResponse.success("Material deleted successfully"));
+        return ResponseEntity.ok(ApiResponse.success("Đã xóa chất liệu"));
     }
 }

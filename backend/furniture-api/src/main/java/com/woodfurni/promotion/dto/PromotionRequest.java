@@ -20,22 +20,22 @@ import java.time.Instant;
 @AllArgsConstructor
 public class PromotionRequest {
 
-    @NotBlank(message = "Code is required")
-    @Size(min = 3, max = 50, message = "Code must be between 3 and 50 characters")
-    @Pattern(regexp = "^[A-Z0-9_-]+$", message = "Code must contain only uppercase letters, numbers, underscores, and hyphens")
+    @NotBlank(message = "Mã là bắt buộc")
+    @Size(min = 3, max = 50, message = "Mã phải từ 3 đến 50 ký tự")
+    @Pattern(regexp = "^[A-Z0-9_-]+$", message = "Mã chỉ được chứa chữ in hoa, số, gạch dưới và gạch ngang")
     private String code;
 
-    @NotNull(message = "Type is required")
+    @NotNull(message = "Loại là bắt buộc")
     private PromotionType type;
 
-    @NotNull(message = "Value is required")
-    @Positive(message = "Value must be positive")
+    @NotNull(message = "Giá trị là bắt buộc")
+    @Positive(message = "Giá trị phải lớn hơn 0")
     private BigDecimal value;
 
-    @PositiveOrZero(message = "Minimum order amount cannot be negative")
+    @PositiveOrZero(message = "Giá trị đơn tối thiểu không được âm")
     private BigDecimal minOrderAmount;
 
-    @Positive(message = "Max discount amount must be positive")
+    @Positive(message = "Mức giảm tối đa phải lớn hơn 0")
     private BigDecimal maxDiscountAmount;
 
     /**
@@ -48,7 +48,7 @@ public class PromotionRequest {
      * </ul>
      * Stored in DB as {@code Instant} (UTC).
      */
-    @NotNull(message = "Start date is required")
+    @NotNull(message = "Ngày bắt đầu là bắt buộc")
     @JsonDeserialize(using = FlexibleInstantDeserializer.class)
     @JsonSerialize(using = VietnamInstantSerializer.class)
     private Instant startDate;
@@ -57,12 +57,12 @@ public class PromotionRequest {
      * Same flexible parsing as {@link #startDate}.
      * Stored in DB as {@code Instant} (UTC).
      */
-    @NotNull(message = "End date is required")
+    @NotNull(message = "Ngày kết thúc là bắt buộc")
     @JsonDeserialize(using = FlexibleInstantDeserializer.class)
     @JsonSerialize(using = VietnamInstantSerializer.class)
     private Instant endDate;
 
-    @PositiveOrZero(message = "Usage limit cannot be negative")
+    @PositiveOrZero(message = "Giới hạn lượt dùng không được âm")
     private Integer usageLimit;
 
     private String status;

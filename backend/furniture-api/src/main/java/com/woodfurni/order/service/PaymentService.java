@@ -61,13 +61,13 @@ public class PaymentService {
 
     public PaymentResponse getByOrderId(String orderId) {
         Payment payment = paymentRepository.findByOrderId(orderId)
-                .orElseThrow(() -> new EntityNotFoundException("Payment not found for order: " + orderId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy thanh toán cho đơn hàng: " + orderId));
         return toResponse(payment);
     }
 
     public void markRefunded(String orderId) {
         Payment payment = paymentRepository.findByOrderId(orderId)
-                .orElseThrow(() -> new EntityNotFoundException("Payment not found for order: " + orderId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy thanh toán cho đơn hàng: " + orderId));
         payment.setStatus(PaymentStatus.REFUNDED);
         paymentRepository.save(payment);
     }

@@ -102,7 +102,7 @@ public class ShippingService {
      */
     public ShippingDistance updateDistance(String id, ShippingDistanceRequest req) {
         ShippingDistance existing = distanceRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Distance record not found: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy bản ghi khoảng cách: " + id));
 
         existing.setCity(req.getCity());
         existing.setDistrict(req.getDistrict());

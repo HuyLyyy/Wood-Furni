@@ -79,12 +79,12 @@ public class CustomerAdminService {
      */
     public CustomerDetailView getCustomerDetail(String id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Customer not found: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy khách hàng: " + id));
 
         if (user.getRole() != Role.CUSTOMER) {
             // Guard: customer-detail is meant for shoppers, not staff.
             throw new IllegalArgumentException(
-                    "User " + id + " is not a CUSTOMER (role=" + user.getRole() + ")");
+                    "Người dùng " + id + " không phải KHÁCH HÀNG (vai trò=" + user.getRole() + ")");
         }
 
         List<Order> orders = orderRepository.findByCustomerId(
@@ -159,11 +159,11 @@ public class CustomerAdminService {
      */
     public void deleteCustomer(String id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Customer not found: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy khách hàng: " + id));
 
         if (user.getRole() != Role.CUSTOMER) {
             throw new IllegalArgumentException(
-                    "User " + id + " is not a CUSTOMER (role=" + user.getRole() + ")");
+                    "Người dùng " + id + " không phải KHÁCH HÀNG (vai trò=" + user.getRole() + ")");
         }
 
         // 1. Anonymise this customer's orders — null out the customerId and

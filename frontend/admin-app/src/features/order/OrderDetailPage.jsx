@@ -122,10 +122,10 @@ export default function OrderDetailPage() {
     const handleSendToWarehouse = () => {
         apply(
             {
-                title: 'Gửi đơn qua Warehouse?',
-                message: `Đơn ${order.orderNumber} sẽ được chuyển sang trạng thái "Đang xử lý" và thông báo tới nhân viên kho. Sau bước này, Sales phải đợi nhân viên Warehouse xác nhận "đã chuẩn bị xong" trước khi có thể thao tác tiếp các chức năng "đang giao".`,
-                confirmLabel: 'Gửi qua Warehouse',
-                successMessage: 'Đơn đã được gửi qua Warehouse.',
+                title: 'Gửi đơn qua Kho?',
+                message: `Đơn ${order.orderNumber} sẽ được chuyển sang trạng thái "Đang xử lý" và thông báo tới nhân viên kho. Sau bước này, nhân viên bán hàng phải đợi nhân viên Kho xác nhận "đã chuẩn bị xong" trước khi có thể thao tác tiếp các chức năng "đang giao".`,
+                confirmLabel: 'Gửi qua Kho',
+                successMessage: 'Đơn đã được gửi qua Kho.',
             },
             () => adminOrdersApi.sendToWarehouse(order.id)
         );
@@ -135,7 +135,7 @@ export default function OrderDetailPage() {
         apply(
             {
                 title: 'Xác nhận đã chuẩn bị xong?',
-                message: `Đơn ${order.number || order.orderNumber} đã được chuẩn bị xong và sẵn sàng giao. Trạng thái sẽ chuyển sang "Đang giao" và Sales có thể tiếp tục cập nhật tracking / xác nhận giao hàng.`,
+                message: `Đơn ${order.number || order.orderNumber} đã được chuẩn bị xong và sẵn sàng giao. Trạng thái sẽ chuyển sang "Đang giao" và nhân viên bán hàng có thể tiếp tục cập nhật vận đơn / xác nhận giao hàng.`,
                 confirmLabel: 'Đã chuẩn bị xong',
                 successMessage: 'Đơn đã sẵn sàng giao.',
             },
@@ -243,7 +243,7 @@ export default function OrderDetailPage() {
                                 disabled={acting}
                                 onClick={handleSendToWarehouse}
                             >
-                                📦 Gửi qua Warehouse
+                                📦 Gửi qua Kho
                             </Button>
                             <Button
                                 variant="ghost"
@@ -333,7 +333,7 @@ export default function OrderDetailPage() {
                     drive (PENDING → CONFIRMED, SHIPPING → DELIVERED). */}
                 {canUpdateStatus && order.status !== 'CONFIRMED' && order.status !== 'PROCESSING' && (
                     <section className="order-detail-page__section">
-                        <h3>Hành động (theo state machine)</h3>
+                        <h3>Hành động (theo luồng trạng thái)</h3>
                         <div className="action-row">
                             {allowedTransitionsForRole(validNext).map((s) => {
                                 const meta = ORDER_STATUS.find((x) => x.value === s);
@@ -359,8 +359,8 @@ export default function OrderDetailPage() {
                 {role === 'SALES' && order.status === 'PROCESSING' && (
                     <section className="order-detail-page__section">
                         <p style={{ color: '#94a3b8', fontStyle: 'italic', margin: 0 }}>
-                            ⏳ Đơn đang được Warehouse chuẩn bị. Bạn sẽ có thể thao tác
-                            tiếp các chức năng "đang giao" sau khi nhân viên Warehouse
+                            ⏳ Đơn đang được Kho chuẩn bị. Bạn sẽ có thể thao tác
+                            tiếp các chức năng "đang giao" sau khi nhân viên Kho
                             xác nhận "đã chuẩn bị xong".
                         </p>
                     </section>

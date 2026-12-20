@@ -31,12 +31,12 @@ import java.util.List;
 @AllArgsConstructor
 public class CheckoutRequest {
 
-    @NotBlank(message = "Address ID is required")
+    @NotBlank(message = "Mã địa chỉ là bắt buộc")
     private String addressId;
 
     private String promotionCode;
 
-    @NotNull(message = "Payment method is required")
+    @NotNull(message = "Phương thức thanh toán là bắt buộc")
     private PaymentMethod paymentMethod;
 
     /**

@@ -51,7 +51,7 @@ public class CartController {
             @Valid @RequestBody AddToCartRequest request) {
         String userId = userDetails.getUsername();
         CartResponse cart = cartService.addItem(userId, request.getProductId(), request.getQuantity());
-        return ResponseEntity.ok(ApiResponse.success("Item added to cart", cart));
+        return ResponseEntity.ok(ApiResponse.success("Đã thêm vào giỏ hàng", cart));
     }
 
     @PutMapping("/items/{productId}")
@@ -64,7 +64,7 @@ public class CartController {
             @Valid @RequestBody UpdateCartItemRequest request) {
         String userId = userDetails.getUsername();
         CartResponse cart = cartService.updateItemQuantity(userId, productId, request.getQuantity());
-        return ResponseEntity.ok(ApiResponse.success("Cart item updated", cart));
+        return ResponseEntity.ok(ApiResponse.success("Đã cập nhật sản phẩm trong giỏ hàng", cart));
     }
 
     @DeleteMapping("/items/{productId}")
@@ -75,7 +75,7 @@ public class CartController {
             @PathVariable String productId) {
         String userId = userDetails.getUsername();
         CartResponse cart = cartService.removeItem(userId, productId);
-        return ResponseEntity.ok(ApiResponse.success("Item removed from cart", cart));
+        return ResponseEntity.ok(ApiResponse.success("Đã xóa sản phẩm khỏi giỏ hàng", cart));
     }
 
     @DeleteMapping
@@ -85,6 +85,6 @@ public class CartController {
             @AuthenticationPrincipal UserDetails userDetails) {
         String userId = userDetails.getUsername();
         CartResponse cart = cartService.clearCart(userId);
-        return ResponseEntity.ok(ApiResponse.success("Cart cleared", cart));
+        return ResponseEntity.ok(ApiResponse.success("Đã dọn sạch giỏ hàng", cart));
     }
 }

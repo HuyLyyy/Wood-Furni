@@ -163,7 +163,7 @@ export default function CartPage() {
     const handleApplyVoucher = async () => {
         const code = voucherCode.trim().toUpperCase();
         if (!code) {
-            setVoucherError('Vui lòng nhập mã voucher');
+            setVoucherError('Vui lòng nhập mã giảm giá');
             return;
         }
         if (selectedSubtotal <= 0) {
@@ -176,13 +176,13 @@ export default function CartPage() {
             const result = await promotionsApi.validate(code, selectedSubtotal);
             setVoucherPreview(result);
             if (!result.valid) {
-                setVoucherError(result.message || 'Mã voucher không hợp lệ');
+                setVoucherError(result.message || 'Mã giảm giá không hợp lệ');
             } else {
                 toast.success(`Áp dụng mã ${code} — giảm ${formatCurrency(result.discountAmount)}`);
             }
         } catch (err) {
             setVoucherPreview(null);
-            setVoucherError(err?.message || 'Mã voucher không hợp lệ');
+            setVoucherError(err?.message || 'Mã giảm giá không hợp lệ');
         } finally {
             setVoucherLoading(false);
         }
@@ -447,8 +447,8 @@ export default function CartPage() {
                             {selectedCount === 0
                                 ? 'Chọn sản phẩm để thanh toán'
                                 : selectedCount < items.length
-                                    ? `Tiến hành Checkout ${selectedCount}/${items.length} sp →`
-                                    : 'Tiến hành Checkout →'}
+                                    ? `Tiến hành thanh toán ${selectedCount}/${items.length} sp →`
+                                    : 'Tiến hành thanh toán →'}
                         </Button>
 
                         <p className="cart-page__hint">

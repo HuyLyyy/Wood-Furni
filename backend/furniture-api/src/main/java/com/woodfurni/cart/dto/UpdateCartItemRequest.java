@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class UpdateCartItemRequest {
 
-    @NotNull(message = "Quantity is required")
-    @Min(value = 0, message = "Quantity cannot be negative")
+    @NotNull(message = "Số lượng là bắt buộc")
+    @Min(value = 0, message = "Số lượng không được âm")
     private Integer quantity;
 }

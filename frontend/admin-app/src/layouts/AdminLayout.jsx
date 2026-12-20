@@ -43,7 +43,7 @@ export default function AdminLayout() {
                     </Link>
                 </div>
 
-                <nav className="admin-sidebar__nav" aria-label="Sidebar">
+                <nav className="admin-sidebar__nav" aria-label="Thanh bên">
                     {items.map((item) => (
                         <NavLink
                             key={item.id}

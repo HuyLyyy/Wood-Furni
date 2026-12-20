@@ -88,23 +88,32 @@ public class InventoryService {
     }
 
     /**
-     * Sync the product's display status with its actual available stock.
+     * Sync stock-driven availability without overriding the admin's publish intent.
      * <ul>
-     *   <li>quantityOnHand == 0  → ProductStatus.OUT_OF_STOCK</li>
-     *   <li>quantityOnHand  > 0  → ProductStatus.ACTIVE (only if previously OUT_OF_STOCK)</li>
+     *   <li>ACTIVE + no stock → OUT_OF_STOCK</li>
+     *   <li>OUT_OF_STOCK + stock → ACTIVE</li>
+     *   <li>DRAFT / DISCONTINUED → unchanged</li>
      * </ul>
-     * This keeps the "Còn hàng / Hết hàng" badge in customer-app correct at all times.
+     * Drafts must remain unpublished when inventory changes.
      */
     private void syncProductStatus(String productId, int quantityOnHand) {
         if (productId == null) return;
         Product product = productRepository.findById(productId).orElse(null);
         if (product == null) return;
 
+        ProductStatus currentStatus = product.getStatus();
+        // Inventory only controls availability for products in the published
+        // lifecycle. Never let a stock adjustment republish a DRAFT product or
+        // reactivate a DISCONTINUED one.
+        if (currentStatus != ProductStatus.ACTIVE && currentStatus != ProductStatus.OUT_OF_STOCK) {
+            return;
+        }
+
         ProductStatus targetStatus = quantityOnHand <= 0
                 ? ProductStatus.OUT_OF_STOCK
                 : ProductStatus.ACTIVE;
 
-        if (product.getStatus() == targetStatus) return; // nothing to change
+        if (currentStatus == targetStatus) return; // nothing to change
 
         product.setStatus(targetStatus);
         productRepository.save(product);
@@ -161,7 +170,7 @@ public class InventoryService {
      */
     public InventoryResponse getByProductId(String productId) {
         Inventory inv = inventoryRepository.findByProductId(productId)
-                .orElseThrow(() -> new EntityNotFoundException("Inventory not found for product: " + productId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy tồn kho của sản phẩm: " + productId));
         return toResponse(inv, null, null);
     }
 
@@ -229,7 +238,7 @@ public class InventoryService {
      */
     public void reserve(String productId, int qty) {
         if (qty <= 0) {
-            throw new IllegalArgumentException("Reservation quantity must be positive");
+            throw new IllegalArgumentException("Số lượng giữ chỗ phải lớn hơn 0");
         }
 
         Query checkQuery = new Query(Criteria.where("productId").is(productId));
@@ -279,15 +288,15 @@ public class InventoryService {
      */
     public void release(String productId, int qty) {
         if (qty <= 0) {
-            throw new IllegalArgumentException("Release quantity must be positive");
+            throw new IllegalArgumentException("Số lượng giải phóng phải lớn hơn 0");
         }
 
         Query checkQuery = new Query(Criteria.where("productId").is(productId));
         Inventory current = mongoTemplate.findOne(checkQuery, Inventory.class);
         if (current == null || current.getQuantityReserved() < qty) {
             throw new InsufficientStockException(
-                    "Cannot release " + qty + " units for product " + productId +
-                    ": insufficient reserved quantity");
+                    "Không thể giải phóng " + qty + " đơn vị cho sản phẩm " + productId +
+                    ": số lượng đã giữ chỗ không đủ");
         }
 
         Query query = new Query(Criteria.where("productId").is(productId)
@@ -298,8 +307,8 @@ public class InventoryService {
 
         if (result == null) {
             throw new InsufficientStockException(
-                    "Cannot release " + qty + " units for product " + productId +
-                    ": insufficient reserved quantity");
+                    "Không thể giải phóng " + qty + " đơn vị cho sản phẩm " + productId +
+                    ": số lượng đã giữ chỗ không đủ");
         }
     }
 
@@ -309,15 +318,15 @@ public class InventoryService {
      */
     public void commit(String productId, int qty) {
         if (qty <= 0) {
-            throw new IllegalArgumentException("Commit quantity must be positive");
+            throw new IllegalArgumentException("Số lượng xác nhận xuất kho phải lớn hơn 0");
         }
 
         Query checkQuery = new Query(Criteria.where("productId").is(productId));
         Inventory current = mongoTemplate.findOne(checkQuery, Inventory.class);
         if (current == null || current.getQuantityReserved() < qty) {
             throw new InsufficientStockException(
-                    "Cannot commit " + qty + " units for product " + productId +
-                    ": insufficient reserved quantity");
+                    "Không thể xuất " + qty + " đơn vị cho sản phẩm " + productId +
+                    ": số lượng đã giữ chỗ không đủ");
         }
 
         Query query = new Query(Criteria.where("productId").is(productId)
@@ -331,8 +340,8 @@ public class InventoryService {
 
         if (result == null) {
             throw new InsufficientStockException(
-                    "Cannot commit " + qty + " units for product " + productId +
-                    ": insufficient reserved quantity");
+                    "Không thể xuất " + qty + " đơn vị cho sản phẩm " + productId +
+                    ": số lượng đã giữ chỗ không đủ");
         }
 
         // After delivery, quantityOnHand may have crossed the low-stock threshold.
@@ -375,19 +384,19 @@ public class InventoryService {
                                   String actorName,
                                   String actorUserId) {
         if (request == null) {
-            throw new IllegalArgumentException("Request body is required");
+            throw new IllegalArgumentException("Yêu cầu không có nội dung");
         }
         if (request.getDelta() == null || request.getDelta() == 0) {
-            throw new IllegalArgumentException("Delta cannot be zero");
+            throw new IllegalArgumentException("Giá trị thay đổi không được bằng 0");
         }
         if (request.getReasonCode() == null) {
-            throw new IllegalArgumentException("Reason code is required");
+            throw new IllegalArgumentException("Mã lý do là bắt buộc");
         }
         if (evidence == null || evidence.isEmpty()) {
             throw new IllegalArgumentException("File minh chứng (.xlsx/.xls) là bắt buộc cho mọi điều chỉnh tồn kho");
         }
         if (productId == null || productId.isBlank()) {
-            throw new EntityNotFoundException("Invalid productId: " + productId);
+            throw new EntityNotFoundException("Mã sản phẩm không hợp lệ: " + productId);
         }
         // MUA_HANG_TAI_CUA_HANG là đơn bán lẻ tại quầy → chỉ được trừ tồn kho (delta < 0).
         if (request.getReasonCode() == AdjustmentReason.MUA_HANG_TAI_CUA_HANG && request.getDelta() > 0) {
@@ -423,12 +432,12 @@ public class InventoryService {
             if (delta < 0) {
                 Inventory current = inventoryRepository.findByProductId(productId).orElse(null);
                 if (current == null) {
-                    throw new EntityNotFoundException("Inventory not found for product: " + productId);
+                    throw new EntityNotFoundException("Không tìm thấy tồn kho của sản phẩm: " + productId);
                 }
                 throw new InsufficientStockException(
-                        "Cannot deduct " + (-delta) + " units: only " + current.getQuantityOnHand() + " available");
+                        "Không thể trừ " + (-delta) + " đơn vị: chỉ còn " + current.getQuantityOnHand() + " trong kho");
             }
-            throw new EntityNotFoundException("Inventory not found for product: " + productId);
+            throw new EntityNotFoundException("Không tìm thấy tồn kho của sản phẩm: " + productId);
         }
 
         int previousOnHand = result.getQuantityOnHand();

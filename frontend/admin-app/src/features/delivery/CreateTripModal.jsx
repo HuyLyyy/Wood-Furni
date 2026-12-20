@@ -152,7 +152,7 @@ export default function CreateTripModal({ onClose, onDone }) {
             vehicleTypeCode: selectedVehicle,
         })
             .then(setCapacityResult)
-            .catch(err => toast.error(err?.message || 'Lỗi kiểm tra capacity'))
+            .catch(err => toast.error(err?.message || 'Lỗi kiểm tra tải trọng'))
             .finally(() => setLoadingCapacity(false));
     }, [selectedVehicle, selectedOrderIds]);
 
@@ -330,7 +330,7 @@ export default function CreateTripModal({ onClose, onDone }) {
                         </div>
                     )}
 
-                    {loadingCapacity && <p className="step-loading">Đang kiểm tra capacity…</p>}
+                    {loadingCapacity && <p className="step-loading">Đang kiểm tra tải trọng…</p>}
                     {!loadingCapacity && capacityResult && (
                         <CapacityResult result={capacityResult} />
                     )}
@@ -380,7 +380,7 @@ export default function CreateTripModal({ onClose, onDone }) {
                         {loadingDrivers && <p className="step-loading">Đang tải danh sách tài xế…</p>}
                         {!loadingDrivers && drivers.length === 0 && (
                             <p className="step-empty">
-                                Chưa có tài xế nào. Vui lòng tạo tài khoản tài xế (role: DRIVER) trước.
+                                Chưa có tài xế nào. Vui lòng tạo tài khoản tài xế (vai trò: DRIVER) trước.
                             </p>
                         )}
                         {!loadingDrivers && drivers.length > 0 && (

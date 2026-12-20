@@ -15,7 +15,7 @@ import './PromotionListPage.css';
 /**
  * PromotionListPage
  *
- *   - Top bar: "Tạo voucher" button → opens create modal.
+ *   - Top bar: "Tạo mã giảm giá" button → opens create modal.
  *   - Table columns: Code, Type/Value, Used/UsageLimit (ProgressBar),
  *     Date range, Status badge, Actions (Sửa / Xoá).
  */
@@ -45,7 +45,7 @@ export default function PromotionListPage() {
 
     const handleDelete = async (promo) => {
         const ok = await confirm({
-            title: 'Xoá voucher?',
+            title: 'Xoá mã giảm giá?',
             message: `Bạn có chắc muốn xoá mã "${promo.code}"? Nếu mã đã được dùng thì lịch sử đơn hàng vẫn giữ code, nhưng sẽ không dùng được cho đơn mới.`,
             confirmLabel: 'Xoá',
             danger: true,
@@ -53,7 +53,7 @@ export default function PromotionListPage() {
         if (!ok) return;
         try {
             await adminPromotionsApi.delete(promo.id);
-            toast.success('Đã xoá voucher');
+            toast.success('Đã xoá mã giảm giá');
             load();
         } catch { /* toast by interceptor */ }
     };
@@ -120,9 +120,9 @@ export default function PromotionListPage() {
             <header className="admin-page__header">
                 <div>
                     <h1>Khuyến mãi</h1>
-                    <p className="admin-page__sub">{items.length} voucher</p>
+                    <p className="admin-page__sub">{items.length} mã giảm giá</p>
                 </div>
-                <Button variant="primary" onClick={() => setEditing('new')}>+ Tạo voucher</Button>
+                <Button variant="primary" onClick={() => setEditing('new')}>+ Tạo mã giảm giá</Button>
             </header>
 
             {error && (
@@ -137,7 +137,7 @@ export default function PromotionListPage() {
                 rows={items}
                 loading={loading}
                 rowKey="id"
-                emptyText="Chưa có voucher nào."
+                emptyText="Chưa có mã giảm giá nào."
             />
 
             {editing && (
@@ -245,10 +245,10 @@ function PromotionFormModal({ initial, onClose, onSaved }) {
         try {
             if (isEdit) {
                 await adminPromotionsApi.update(initial.id, payload);
-                toast.success('Đã cập nhật voucher');
+                toast.success('Đã cập nhật mã giảm giá');
             } else {
                 await adminPromotionsApi.create(payload);
-                toast.success('Đã tạo voucher');
+                toast.success('Đã tạo mã giảm giá');
             }
             onSaved();
         } catch (err) {
@@ -260,13 +260,13 @@ function PromotionFormModal({ initial, onClose, onSaved }) {
 
     return (
         <Modal
-            title={isEdit ? `Sửa voucher: ${initial.code}` : 'Tạo voucher mới'}
+            title={isEdit ? `Sửa mã giảm giá: ${initial.code}` : 'Tạo mã giảm giá mới'}
             onClose={onClose}
             width={620}
         >
             <form onSubmit={submit} className="promo-form">
                 <div className="promo-form__grid">
-                    <FormField label="Mã voucher" required htmlFor="promo-code">
+                    <FormField label="Mã mã giảm giá" required htmlFor="promo-code">
                         <input
                             id="promo-code"
                             type="text"
@@ -380,7 +380,7 @@ function PromotionFormModal({ initial, onClose, onSaved }) {
                 <div className="promo-form__actions">
                     <Button variant="ghost" onClick={onClose} disabled={saving}>Huỷ</Button>
                     <Button variant="primary" type="submit" loading={saving}>
-                        {isEdit ? 'Lưu thay đổi' : 'Tạo voucher'}
+                        {isEdit ? 'Lưu thay đổi' : 'Tạo mã giảm giá'}
                     </Button>
                 </div>
             </form>

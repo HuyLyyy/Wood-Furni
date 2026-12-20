@@ -148,7 +148,7 @@ public class PrintSlipTemplateService {
             return out.toByteArray();
         } catch (IOException e) {
             // Wrap so the controller layer can map to 500.
-            throw new RuntimeException("Failed to generate Excel template for " + type, e);
+            throw new RuntimeException("Không tạo được file Excel mẫu cho " + type, e);
         }
     }
 

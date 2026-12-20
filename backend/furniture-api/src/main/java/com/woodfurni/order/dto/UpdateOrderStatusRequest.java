@@ -12,6 +12,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class UpdateOrderStatusRequest {
 
-    @NotNull(message = "New status is required")
+    @NotNull(message = "Trạng thái mới là bắt buộc")
     private String status;
 }

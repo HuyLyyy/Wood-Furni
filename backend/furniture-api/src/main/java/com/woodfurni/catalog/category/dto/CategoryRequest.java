@@ -15,12 +15,12 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class CategoryRequest {
 
-    @NotBlank(message = "Name is required")
+    @NotBlank(message = "Tên là bắt buộc")
     private String name;
 
     private String slug;
 
-    @NotNull(message = "Environment is required")
+    @NotNull(message = "Môi trường là bắt buộc")
     private CategoryEnvironment environment;
 
     private String parentId;

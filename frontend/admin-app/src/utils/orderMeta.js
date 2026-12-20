@@ -26,8 +26,8 @@ export const PAYMENT_STATUS = [
 
 export const PAYMENT_METHOD = [
     { value: 'COD',            label: 'COD' },
-    { value: 'SANDBOX_CARD',   label: 'Sandbox Card' },
-    { value: 'SANDBOX_WALLET', label: 'Sandbox Wallet' },
+    { value: 'SANDBOX_CARD',   label: 'Thẻ (mô phỏng)' },
+    { value: 'SANDBOX_WALLET', label: 'Ví điện tử (mô phỏng)' },
 ];
 
 export function statusLabel(value) {

@@ -41,15 +41,15 @@ import java.util.List;
 @AllArgsConstructor
 public class User extends BaseAuditable {
 
-    @NotBlank(message = "Email is required")
-    @Email(message = "Email must be valid")
+    @NotBlank(message = "Email là bắt buộc")
+    @Email(message = "Email không hợp lệ")
     @Indexed(unique = true)
     private String email;
 
-    @NotBlank(message = "Password is required")
+    @NotBlank(message = "Mật khẩu là bắt buộc")
     private String passwordHash;
 
-    @NotBlank(message = "Full name is required")
+    @NotBlank(message = "Họ tên là bắt buộc")
     private String fullName;
 
     private String phone;
@@ -57,14 +57,14 @@ public class User extends BaseAuditable {
     @Indexed(unique = true, sparse = true)
     private String customerCode;
 
-    @NotNull(message = "Role is required")
+    @NotNull(message = "Vai trò là bắt buộc")
     @Builder.Default
     private Role role = Role.CUSTOMER;
 
     @Builder.Default
     private List<Address> addresses = new ArrayList<>();
 
-    @NotNull(message = "Status is required")
+    @NotNull(message = "Trạng thái là bắt buộc")
     @Builder.Default
     private UserStatus status = UserStatus.ACTIVE;
 

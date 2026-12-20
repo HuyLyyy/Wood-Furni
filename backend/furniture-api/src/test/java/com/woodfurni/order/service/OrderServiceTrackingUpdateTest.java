@@ -245,7 +245,7 @@ class OrderServiceTrackingUpdateTest {
                 orderService.addTrackingUpdate(
                         ORDER_ID, req("Đã lấy hàng", "Kho HN", false), WAREHOUSE_USER));
 
-        assertTrue(ex.getMessage().contains("Chỉ cập nhật tracking khi đơn đang giao"),
+        assertTrue(ex.getMessage().contains("Chỉ cập nhật vận đơn khi đơn đang giao"),
                 "Error message must explicitly say tracking only allowed while shipping: " + ex.getMessage());
 
         // Không có thay đổi nào

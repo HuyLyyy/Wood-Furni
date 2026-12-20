@@ -14,12 +14,12 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class MaterialRequest {
 
-    @NotBlank(message = "Name is required")
-    @Size(min = 2, max = 100, message = "Name must be between 2 and 100 characters")
+    @NotBlank(message = "Tên là bắt buộc")
+    @Size(min = 2, max = 100, message = "Tên phải từ 2 đến 100 ký tự")
     private String name;
 
-    @NotBlank(message = "Code is required")
-    @Pattern(regexp = "^[A-Z0-9_]{2,10}$", message = "Code must be 2-10 uppercase letters, numbers, or underscores (e.g., OAK, WALNUT, TEAK)")
+    @NotBlank(message = "Mã là bắt buộc")
+    @Pattern(regexp = "^[A-Z0-9_]{2,10}$", message = "Mã phải gồm 2-10 ký tự chữ in hoa, số hoặc gạch dưới (ví dụ: OAK, WALNUT, TEAK)")
     private String code;
 
     private String description;

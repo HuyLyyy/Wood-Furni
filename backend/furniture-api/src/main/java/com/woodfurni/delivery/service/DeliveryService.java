@@ -218,7 +218,7 @@ public class DeliveryService {
 
         // Resolve driver info (snapshot tại thời điểm tạo)
         User driver = userRepository.findById(driverId)
-                .orElseThrow(() -> new EntityNotFoundException("Driver not found: " + driverId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy tài xế: " + driverId));
         String driverName = driver.getFullName();
         String driverPhone = driver.getPhone();
 
@@ -227,7 +227,7 @@ public class DeliveryService {
         if (assemblerIds != null && !assemblerIds.isEmpty()) {
             for (String assemblerId : assemblerIds) {
                 User assembler = userRepository.findById(assemblerId)
-                        .orElseThrow(() -> new EntityNotFoundException("Assembler not found: " + assemblerId));
+                        .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy nhân viên lắp ráp: " + assemblerId));
                 assemblerNames.add(assembler.getFullName());
             }
         }
@@ -259,7 +259,7 @@ public class DeliveryService {
         AtomicInteger seq = new AtomicInteger(1);
         for (String orderId : orderIds) {
             Order o = orderRepository.findById(orderId)
-                    .orElseThrow(() -> new EntityNotFoundException("Order not found: " + orderId));
+                    .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy đơn hàng: " + orderId));
             OrderMetrics m = calculateOrderMetrics(o);
 
             DeliveryTripOrder link = DeliveryTripOrder.builder()
@@ -395,7 +395,7 @@ public class DeliveryService {
         List<DeliveryTripOrder> oldRescheduleLinks = new ArrayList<>();
         for (String orderId : orderIds) {
             Order order = orderRepository.findById(orderId)
-                    .orElseThrow(() -> new EntityNotFoundException("Order not found: " + orderId));
+                    .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy đơn hàng: " + orderId));
             if (order.getStatus() != OrderStatus.RESCHEDULED) {
                 throw new IllegalStateException(
                         "Đơn " + order.getOrderNumber() + " không ở trạng thái RESCHEDULED "
@@ -431,7 +431,7 @@ public class DeliveryService {
 
         // 3) Resolve driver
         User driver = userRepository.findById(driverId)
-                .orElseThrow(() -> new EntityNotFoundException("Driver not found: " + driverId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy tài xế: " + driverId));
 
         // 4) Resolve assemblers
         List<String> assemblerNames = new ArrayList<>();
@@ -442,7 +442,7 @@ public class DeliveryService {
             }
             for (String aId : assemblerIds) {
                 User a = userRepository.findById(aId)
-                        .orElseThrow(() -> new EntityNotFoundException("Assembler not found: " + aId));
+                        .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy nhân viên lắp ráp: " + aId));
                 assemblerNames.add(a.getFullName());
             }
         }
@@ -720,7 +720,7 @@ public class DeliveryService {
 
     public DeliveryTripResponse getTripDetail(String id) {
         DeliveryTrip t = tripRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("DeliveryTrip not found: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy chuyến xe giao hàng: " + id));
         return toTripResponse(t, true);
     }
 
@@ -734,7 +734,7 @@ public class DeliveryService {
      */
     public DeliveryTripResponse startShipping(String tripId, String performedBy) {
         DeliveryTrip t = tripRepository.findById(tripId)
-                .orElseThrow(() -> new EntityNotFoundException("DeliveryTrip not found: " + tripId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy chuyến xe giao hàng: " + tripId));
 
         if (t.getStatus() != DeliveryTripStatus.PLANNING) {
             throw new IllegalStateException(
@@ -761,7 +761,7 @@ public class DeliveryService {
      */
     public DeliveryTripResponse cancelTrip(String tripId, String reason, String performedBy) {
         DeliveryTrip t = tripRepository.findById(tripId)
-                .orElseThrow(() -> new EntityNotFoundException("DeliveryTrip not found: " + tripId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy chuyến xe giao hàng: " + tripId));
 
         if (t.getStatus() != DeliveryTripStatus.PLANNING) {
             throw new IllegalStateException(
@@ -809,7 +809,7 @@ public class DeliveryService {
      */
     public DeliveryTripResponse completeTrip(String tripId, String performedBy) {
         DeliveryTrip t = tripRepository.findById(tripId)
-                .orElseThrow(() -> new EntityNotFoundException("DeliveryTrip not found: " + tripId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy chuyến xe giao hàng: " + tripId));
 
         if (t.getStatus() != DeliveryTripStatus.SHIPPING
                 && t.getStatus() != DeliveryTripStatus.ARRIVED) {
@@ -862,7 +862,7 @@ public class DeliveryService {
      */
     public DeliveryTripResponse arriveAtLocation(String tripId, String performedBy) {
         DeliveryTrip t = tripRepository.findById(tripId)
-                .orElseThrow(() -> new EntityNotFoundException("DeliveryTrip not found: " + tripId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy chuyến xe giao hàng: " + tripId));
 
         if (t.getStatus() != DeliveryTripStatus.SHIPPING) {
             throw new IllegalStateException(
@@ -887,7 +887,7 @@ public class DeliveryService {
     public DeliveryActionResult markOrderDelivered(String tripId, String orderId,
                                                    MarkOrderDeliveredRequest req, String performedBy) {
         DeliveryTrip t = tripRepository.findById(tripId)
-                .orElseThrow(() -> new EntityNotFoundException("DeliveryTrip not found: " + tripId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy chuyến xe giao hàng: " + tripId));
         if (t.getStatus() != DeliveryTripStatus.SHIPPING && t.getStatus() != DeliveryTripStatus.ARRIVED) {
             throw new IllegalStateException(
                     "Chỉ chuyến đang GIAO hoặc ĐÃ ĐẾN mới có thể xác nhận giao. Trạng thái hiện tại: " + t.getStatus());
@@ -904,7 +904,7 @@ public class DeliveryService {
         }
 
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new EntityNotFoundException("Order not found: " + orderId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy đơn hàng: " + orderId));
 
         // Cập nhật link
         link.setDeliveryState(OrderDeliveryState.DELIVERED);
@@ -947,7 +947,7 @@ public class DeliveryService {
     public DeliveryActionResult markOrderUnreachable(String tripId, String orderId,
                                                     String note, String proofPhotoUrl, String performedBy) {
         DeliveryTrip t = tripRepository.findById(tripId)
-                .orElseThrow(() -> new EntityNotFoundException("DeliveryTrip not found: " + tripId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy chuyến xe giao hàng: " + tripId));
         if (t.getStatus() != DeliveryTripStatus.SHIPPING && t.getStatus() != DeliveryTripStatus.ARRIVED) {
             throw new IllegalStateException(
                     "Chỉ chuyến đang GIAO hoặc ĐÃ ĐẾN mới có thể đánh dấu không liên lạc được.");
@@ -989,7 +989,7 @@ public class DeliveryService {
         }
 
         DeliveryTrip t = tripRepository.findById(tripId)
-                .orElseThrow(() -> new EntityNotFoundException("DeliveryTrip not found: " + tripId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy chuyến xe giao hàng: " + tripId));
         if (t.getStatus() != DeliveryTripStatus.SHIPPING
                 && t.getStatus() != DeliveryTripStatus.ARRIVED
                 && t.getStatus() != DeliveryTripStatus.RESCHEDULED) {
@@ -1008,7 +1008,7 @@ public class DeliveryService {
         }
 
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new EntityNotFoundException("Order not found: " + orderId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy đơn hàng: " + orderId));
 
         String finalReason = req.getReason() == RescheduleReason.OTHER
                 ? req.getCustomReason()
@@ -1093,7 +1093,7 @@ public class DeliveryService {
         }
 
         DeliveryTrip t = tripRepository.findById(tripId)
-                .orElseThrow(() -> new EntityNotFoundException("DeliveryTrip not found: " + tripId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy chuyến xe giao hàng: " + tripId));
         if (t.getStatus() != DeliveryTripStatus.SHIPPING
                 && t.getStatus() != DeliveryTripStatus.ARRIVED
                 && t.getStatus() != DeliveryTripStatus.RESCHEDULED
@@ -1114,7 +1114,7 @@ public class DeliveryService {
         }
 
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new EntityNotFoundException("Order not found: " + orderId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy đơn hàng: " + orderId));
 
         String finalReason = req.getReason() == RescheduleReason.OTHER
                 ? req.getCustomReason()
@@ -1173,7 +1173,7 @@ public class DeliveryService {
 
         return DeliveryActionResult.builder()
                 .tripStatus(newStatus.name())
-                .orderStatus("UPDATED")
+                .orderStatus("Đã cập nhật")
                 .warning(false)
                 .warningMessage(null)
                 .totalOrders(counters[0] + counters[1] + counters[2] + counters[3] + counters[4])
@@ -1262,7 +1262,7 @@ public class DeliveryService {
      */
     public DeliveryTripResponse recomputeTripStatus(String tripId, String performedBy) {
         DeliveryTrip t = tripRepository.findById(tripId)
-                .orElseThrow(() -> new EntityNotFoundException("DeliveryTrip not found: " + tripId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy chuyến xe giao hàng: " + tripId));
         DeliveryTripStatus oldStatus = t.getStatus();
         DeliveryTripStatus newStatus = computeTripStatus(t);
         if (oldStatus == newStatus) {
@@ -1621,7 +1621,7 @@ public class DeliveryService {
         double maxL = 0, maxW = 0, maxH = 0;
         for (String oid : orderIds) {
             Order o = orderRepository.findById(oid)
-                    .orElseThrow(() -> new EntityNotFoundException("Order not found: " + oid));
+                    .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy đơn hàng: " + oid));
             OrderMetrics m = calculateOrderMetrics(o);
             totalWeight += m.weightKg;
             totalVolume += m.volumeM3;

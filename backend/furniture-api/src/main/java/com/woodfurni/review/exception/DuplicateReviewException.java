@@ -8,6 +8,6 @@ package com.woodfurni.review.exception;
 public class DuplicateReviewException extends RuntimeException {
 
     public DuplicateReviewException() {
-        super("You have already reviewed this product for this order");
+        super("Bạn đã đánh giá sản phẩm này cho đơn hàng này rồi");
     }
 }

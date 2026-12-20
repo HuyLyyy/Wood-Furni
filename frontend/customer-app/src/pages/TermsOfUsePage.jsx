@@ -22,7 +22,7 @@ export default function TermsOfUsePage() {
                 <ul>
                     <li>Đủ 18 tuổi hoặc có người giám hộ. Một SĐT/email một tài khoản.</li>
                     <li>Bạn chịu trách nhiệm bảo mật OTP/mật khẩu.</li>
-                    <li>Woodfurni được khóa tài khoản nếu phát hiện đặt ảo, spam đánh giá, lợi dụng voucher.</li>
+                    <li>Woodfurni được khóa tài khoản nếu phát hiện đặt ảo, spam đánh giá, lợi dụng mã giảm giá.</li>
                 </ul>
             </section>
 
@@ -30,7 +30,7 @@ export default function TermsOfUsePage() {
                 <h2>2. Sản phẩm và giá</h2>
                 <ul>
                     <li>Đồ gỗ tự nhiên (Sồi, Óc chó, Tếch, Tràm, Thông) nên vân gỗ/màu sắc thực tế chênh ±5-10% so với ảnh.</li>
-                    <li>Giá hiển thị đã gồm VAT, chưa gồm phí ship và chiết khấu voucher (PERCENTAGE/FIXED_AMOUNT, có đơn tối thiểu và lượt dùng).</li>
+                    <li>Giá hiển thị đã gồm VAT, chưa gồm phí vận chuyển và chiết khấu mã giảm giá (PERCENTAGE/FIXED_AMOUNT, có đơn tối thiểu và lượt dùng).</li>
                     <li>Giá trong giỏ được refresh theo catalog, chốt giá cuối tại lúc bấm Thanh toán sau khi validate tồn khả dụng (đã trừ hàng giữ chỗ).</li>
                 </ul>
             </section>
@@ -39,7 +39,7 @@ export default function TermsOfUsePage() {
                 <h2>3. Đặt hàng và hợp đồng điện tử</h2>
                 <ul>
                     <li>Bấm Đặt hàng = bạn gửi đề nghị giao kết. Hợp đồng phát sinh khi chúng tôi chuyển PENDING → CONFIRMED và gửi email/Socket thông báo.</li>
-                    <li>Chúng tôi được hủy nếu hết hàng, sai giá hệ thống, voucher hết hạn — khi đó hoàn tồn và hoàn lượt voucher + hoàn tiền trong 3-7 ngày.</li>
+                    <li>Chúng tôi được hủy nếu hết hàng, sai giá hệ thống, mã giảm giá hết hạn — khi đó hoàn tồn và hoàn lượt dùng mã + hoàn tiền trong 3-7 ngày.</li>
                 </ul>
                 <div className="legal-page__note">
                     Bạn được hủy khi đơn ở PENDING/CONFIRMED (có lý do) tại{' '}
@@ -62,7 +62,7 @@ export default function TermsOfUsePage() {
                 <ul>
                     <li>Chỉ khách đã mua và đơn DELIVERED mới được viết 1 đánh giá / sản phẩm / đơn.</li>
                     <li>Cấm từ ngữ thô tục, tiết lộ SĐT/địa chỉ.</li>
-                    <li>Content/Admin được ẩn review vi phạm và tính lại rating.</li>
+                    <li>Nhân viên nội dung/quản trị được ẩn đánh giá vi phạm và tính lại điểm đánh giá.</li>
                 </ul>
             </section>
 

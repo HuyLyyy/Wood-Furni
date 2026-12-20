@@ -11,7 +11,7 @@ export default function AdminPagination({ page, totalPages, onChange }) {
     const pages = buildPageList(current, totalPages);
 
     return (
-        <nav className="admin-pagination" aria-label="Pagination">
+        <nav className="admin-pagination" aria-label="Phân trang">
             <button
                 type="button"
                 className="admin-pagination__btn"

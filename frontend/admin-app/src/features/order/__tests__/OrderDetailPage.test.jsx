@@ -120,7 +120,7 @@ function renderOrderDetail(order) {
  */
 async function getActionLabels() {
     await screen.findByRole('heading', { name: 'ORD-2026-0001', level: 1 });
-    const heading = screen.queryByText('Hành động (theo state machine)');
+    const heading = screen.queryByText('Hành động (theo luồng trạng thái)');
     // Terminal states / dedicated-action states intentionally don't render
     // the generic section at all.
     if (!heading) return [];
@@ -138,7 +138,7 @@ describe('OrderDetailPage — dropdown state machine', () => {
         // is intentionally hidden), DELIVERED is terminal per orderMeta.js.
         { current: 'PENDING', expected: ['→ Đã xác nhận', '→ Đã huỷ'] },
         { current: 'SHIPPING', expected: ['→ Đã giao'] },
-        { current: 'CONFIRMED', expected: null },   // dedicated "Gửi qua Warehouse"
+        { current: 'CONFIRMED', expected: null },   // nút riêng "Gửi qua Kho"
         { current: 'PROCESSING', expected: null },  // dedicated "Đã chuẩn bị xong"
         { current: 'DELIVERED', expected: null },   // terminal
         { current: 'CANCELLED', expected: null },

@@ -54,7 +54,7 @@ public class OrderController {
             @Valid @RequestBody CheckoutRequest request) {
         String userId = userDetails.getUsername();
         OrderResponse order = orderService.checkout(userId, request);
-        return ResponseEntity.ok(ApiResponse.success("Order placed successfully", order));
+        return ResponseEntity.ok(ApiResponse.success("Đã đặt hàng", order));
     }
 
     @GetMapping
@@ -132,7 +132,7 @@ public class OrderController {
         String userId = userDetails.getUsername();
         String role = extractRole(userDetails);
         OrderResponse order = orderService.updateStatus(id, request.getStatus(), userId, role);
-        return ResponseEntity.ok(ApiResponse.success("Order status updated", order));
+        return ResponseEntity.ok(ApiResponse.success("Đã cập nhật trạng thái đơn hàng", order));
     }
 
     /**
@@ -189,7 +189,7 @@ public class OrderController {
 
         String reason = body != null ? body.get("reason") : null;
         OrderResponse order = orderService.cancelOrder(id, userId, isAdmin, reason);
-        return ResponseEntity.ok(ApiResponse.success("Order cancelled", order));
+        return ResponseEntity.ok(ApiResponse.success("Đã hủy đơn hàng", order));
     }
 
     /**

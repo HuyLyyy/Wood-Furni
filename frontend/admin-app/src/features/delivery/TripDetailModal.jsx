@@ -218,7 +218,7 @@ export default function TripDetailModal({ tripId, onClose, onChange }) {
                         onClick={() => setRescheduleModalOpen(true)}
                         title="Tạo chuyến xe mới để giao lại các đơn đang hoãn"
                     >
-                        🚚 Tạo trip giao lại
+                        🚚 Tạo chuyến giao lại
                     </Button>
                 )}
             </div>
@@ -300,7 +300,7 @@ export default function TripDetailModal({ tripId, onClose, onChange }) {
                                             <td><OrderStateBadge state={o.deliveryState} /></td>
                                             <td style={{ fontSize: 12 }}>
                                                 {o.rescheduleReason && <div><strong>Lý do:</strong> {REASON_LABELS[o.rescheduleReason] || o.rescheduleReason}</div>}
-                                                {o.deliveryNote && <div><strong>Note:</strong> {o.deliveryNote}</div>}
+                                                {o.deliveryNote && <div><strong>Ghi chú:</strong> {o.deliveryNote}</div>}
                                                 {o.rescheduleCount > 0 && <div style={{ color: '#b45309' }}>Đã hoãn {o.rescheduleCount} lần</div>}
                                                 {o.nextDeliveryDate && <div>Giao lại: {formatDateTime(o.nextDeliveryDate)}</div>}
                                             </td>

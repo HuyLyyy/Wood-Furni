@@ -111,7 +111,7 @@ export default function PrepareOrderPage() {
                 </div>
                 <div className="prepare-order-page__live-badge">
                     <span className={`live-dot ${connected ? 'live-dot--on' : 'live-dot--off'}`} />
-                    {connected ? 'Live' : 'Offline'}
+                    {connected ? 'Trực tuyến' : 'Ngoại tuyến'}
                 </div>
             </div>
 
@@ -119,7 +119,7 @@ export default function PrepareOrderPage() {
                 <div className="prepare-order-page__empty">
                     <span className="prepare-order-page__empty-icon">📦</span>
                     <p>Không có đơn hàng nào đang chờ chuẩn bị.</p>
-                    <p className="muted">Đơn mới sẽ tự xuất hiện khi SALES gửi qua Warehouse.</p>
+                    <p className="muted">Đơn mới sẽ tự xuất hiện khi nhân viên bán hàng gửi qua Kho.</p>
                 </div>
             )}
 

@@ -30,6 +30,6 @@ public class HealthController {
         healthData.put("version", "1.0.0");
         healthData.put("timestamp", Instant.now().toString());
 
-        return ResponseEntity.ok(ApiResponse.success("OK", healthData));
+        return ResponseEntity.ok(ApiResponse.success("Thành công", healthData));
     }
 }

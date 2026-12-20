@@ -172,7 +172,7 @@ export default function CategoryPage() {
                                 <input id="cat-name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
                             </FormField>
 
-                            <FormField label="Slug" htmlFor="cat-slug" hint="Để trống = tự sinh">
+                            <FormField label="Đường dẫn" htmlFor="cat-slug" hint="Để trống = tự sinh">
                                 <input id="cat-slug" value={draft.slug} onChange={(e) => setDraft({ ...draft, slug: e.target.value })} />
                             </FormField>
 
@@ -217,7 +217,7 @@ export default function CategoryPage() {
                                     value={draft.parentId || ''}
                                     onChange={(e) => setDraft({ ...draft, parentId: e.target.value })}
                                 >
-                                    <option value="">(root)</option>
+                                    <option value="">(gốc)</option>
                                     {flat
                                         .filter((c) => c.id !== selectedId)
                                         .map((c) => (
@@ -290,12 +290,12 @@ function CategoryDetail({ node, flat }) {
         <dl className="category-detail">
             <dt>ID</dt><dd>{node.id}</dd>
             <dt>Tên</dt><dd>{node.name}</dd>
-            <dt>Slug</dt><dd>{node.slug || '—'}</dd>
+            <dt>Đường dẫn</dt><dd>{node.slug || '—'}</dd>
             <dt>Môi trường</dt><dd>{categoryEnvLabel(node.environment)}</dd>
-            <dt>Cha</dt><dd>{parent ? parent.name : '— (root)'}</dd>
+            <dt>Cha</dt><dd>{parent ? parent.name : '— (danh mục gốc)'}</dd>
             <dt>Thứ tự</dt><dd>{node.order}</dd>
             <dt>Trạng thái</dt><dd>{categoryStatus(node.status)}</dd>
-            <dt>Slug</dt><dd>{node.slug}</dd>
+            <dt>Đường dẫn</dt><dd>{node.slug}</dd>
         </dl>
     );
 }

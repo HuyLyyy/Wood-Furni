@@ -99,8 +99,8 @@ export default function InventoryPage() {
         {
             key: 'isLowStock', header: 'Trạng thái', width: 130,
             render: (r) => r.isLowStock
-                ? <span className="status-badge status-badge--oos">Low stock</span>
-                : <span className="status-badge status-badge--active">OK</span>,
+                ? <span className="status-badge status-badge--oos">Sắp hết hàng</span>
+                : <span className="status-badge status-badge--active">Đủ hàng</span>,
         },
         {
             key: 'updatedAt', header: 'Cập nhật', width: 130,
@@ -157,7 +157,7 @@ export default function InventoryPage() {
                     type="button"
                     className={`inv-tab ${tab === 'low-stock' ? 'is-active' : ''}`}
                     onClick={() => setTab('low-stock')}
-                >Low Stock</button>
+                >Sắp hết hàng</button>
             </div>
 
             {error && (
@@ -631,7 +631,7 @@ function HistoryModal({ target, onClose, onDone }) {
     const operationLabel = (type) => {
         const map = {
             MANUAL_ADJUST: 'Điều chỉnh tay',
-            RESERVE: 'Giữ hàng (checkout)',
+            RESERVE: 'Giữ hàng (đặt hàng)',
             RELEASE: 'Giải phóng giữ hàng',
             COMMIT: 'Xác nhận giao (trừ kho)',
         };
@@ -757,13 +757,13 @@ function DetailModal({ target, onClose }) {
                         <dt>SKU</dt>
                         <dd>{detail.productSku || '—'}</dd>
 
-                        <dt>Product ID</dt>
+                        <dt>Mã sản phẩm</dt>
                         <dd><code>{detail.productId || '—'}</code></dd>
 
-                        <dt>Tồn kho (On Hand)</dt>
+                        <dt>Tồn kho thực tế</dt>
                         <dd><strong>{formatNumber(detail.quantityOnHand)}</strong></dd>
 
-                        <dt>Đã giữ (Reserved)</dt>
+                        <dt>Đã giữ chỗ</dt>
                         <dd>{formatNumber(detail.quantityReserved)}</dd>
 
                         <dt>Khả dụng</dt>
@@ -773,14 +773,14 @@ function DetailModal({ target, onClose }) {
                             </span>
                         </dd>
 
-                        <dt>Ngưỡng Low Stock</dt>
+                        <dt>Ngưỡng sắp hết hàng</dt>
                         <dd>{detail.lowStockThreshold}</dd>
 
                         <dt>Trạng thái</dt>
                         <dd>
                             {detail.isLowStock
-                                ? <span className="status-badge status-badge--oos">Low stock</span>
-                                : <span className="status-badge status-badge--active">OK</span>}
+                                ? <span className="status-badge status-badge--oos">Sắp hết hàng</span>
+                                : <span className="status-badge status-badge--active">Đủ hàng</span>}
                         </dd>
 
                         <dt>Cập nhật lần cuối</dt>

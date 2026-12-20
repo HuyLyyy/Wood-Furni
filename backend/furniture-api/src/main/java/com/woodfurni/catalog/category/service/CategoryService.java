@@ -58,7 +58,7 @@ public class CategoryService {
 
     public CategoryResponse getById(String id) {
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Category not found with id: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy danh mục với mã: " + id));
         return toResponse(category);
     }
 
@@ -68,12 +68,12 @@ public class CategoryService {
         }
 
         if (categoryRepository.existsBySlug(request.getSlug())) {
-            throw new IllegalArgumentException("Slug already exists: " + request.getSlug());
+            throw new IllegalArgumentException("Slug đã tồn tại: " + request.getSlug());
         }
 
         if (request.getParentId() != null && !request.getParentId().isBlank()) {
             if (!categoryRepository.existsById(request.getParentId())) {
-                throw new IllegalArgumentException("Parent category not found: " + request.getParentId());
+                throw new IllegalArgumentException("Không tìm thấy danh mục cha: " + request.getParentId());
             }
         }
 
@@ -92,21 +92,21 @@ public class CategoryService {
 
     public CategoryResponse update(String id, CategoryRequest request) {
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Category not found with id: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy danh mục với mã: " + id));
 
         if (request.getSlug() != null && !request.getSlug().equals(category.getSlug())) {
             if (categoryRepository.existsBySlug(request.getSlug())) {
-                throw new IllegalArgumentException("Slug already exists: " + request.getSlug());
+                throw new IllegalArgumentException("Slug đã tồn tại: " + request.getSlug());
             }
             category.setSlug(request.getSlug());
         }
 
         if (request.getParentId() != null) {
             if (request.getParentId().equals(id)) {
-                throw new IllegalArgumentException("Category cannot be its own parent");
+                throw new IllegalArgumentException("Danh mục không thể là cha của chính nó");
             }
             if (!request.getParentId().isBlank() && !categoryRepository.existsById(request.getParentId())) {
-                throw new IllegalArgumentException("Parent category not found: " + request.getParentId());
+                throw new IllegalArgumentException("Không tìm thấy danh mục cha: " + request.getParentId());
             }
             category.setParentId(request.getParentId().isBlank() ? null : request.getParentId());
         }
@@ -130,12 +130,12 @@ public class CategoryService {
 
     public void delete(String id) {
         if (!categoryRepository.existsById(id)) {
-            throw new EntityNotFoundException("Category not found with id: " + id);
+            throw new EntityNotFoundException("Không tìm thấy danh mục với mã: " + id);
         }
 
         long childCount = categoryRepository.findByParentId(id).size();
         if (childCount > 0) {
-            throw new IllegalArgumentException("Cannot delete category with children. Remove children first.");
+            throw new IllegalArgumentException("Không thể xóa danh mục còn danh mục con. Vui lòng xóa danh mục con trước.");
         }
 
         categoryRepository.deleteById(id);

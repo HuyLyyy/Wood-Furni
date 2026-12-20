@@ -45,14 +45,20 @@ export default function ProductListPage() {
 
     // -------- publish/unpublish --------
     const handlePublishToggle = async (product) => {
-        const nextStatus = product.status === 'ACTIVE' ? 'DRAFT' : 'ACTIVE';
+        const nextStatus = ['ACTIVE', 'OUT_OF_STOCK'].includes(product.status) ? 'DRAFT' : 'ACTIVE';
         if (nextStatus === 'ACTIVE' && (!product.images || product.images.length === 0)) {
-            toast.error('Sản phẩm phải có ít nhất 1 ảnh trước khi publish');
+            toast.error('Sản phẩm phải có ít nhất 1 ảnh trước khi xuất bản');
             return;
         }
         try {
-            await adminCatalogApi.changeProductStatus(product.id, nextStatus);
-            toast.success(nextStatus === 'ACTIVE' ? 'Đã publish' : 'Đã chuyển về bản nháp');
+            const updated = await adminCatalogApi.changeProductStatus(product.id, nextStatus);
+            // Use returned status so stock rules (e.g. no stock → OUT_OF_STOCK)
+            // are accurately communicated rather than claiming publish succeeded.
+            if (nextStatus === 'ACTIVE' && updated?.status === 'OUT_OF_STOCK') {
+                toast.success('Đã xuất bản sản phẩm; hiện đang hết hàng');
+            } else {
+                toast.success(nextStatus === 'ACTIVE' ? 'Đã xuất bản' : 'Đã chuyển về bản nháp');
+            }
             refresh();
         } catch { /* toast by interceptor */ }
     };
@@ -138,13 +144,13 @@ export default function ProductListPage() {
                             <button type="button" onClick={() => navigate(`/products/${p.id}/edit`)}>
                                 ✎ Sửa
                             </button>
-                            {p.status === 'ACTIVE' ? (
+                            {['ACTIVE', 'OUT_OF_STOCK'].includes(p.status) ? (
                                 <button type="button" onClick={() => handlePublishToggle(p)}>
-                                    Unpublish
+                                    Gỡ xuất bản
                                 </button>
                             ) : (
                                 <button type="button" onClick={() => handlePublishToggle(p)}>
-                                    Publish
+                                    Xuất bản
                                 </button>
                             )}
                         </>

@@ -67,14 +67,14 @@ public class CartService {
     @Transactional
     public CartResponse addItem(String userId, String productId, int quantity) {
         if (quantity <= 0) {
-            throw new IllegalArgumentException("Quantity must be positive");
+            throw new IllegalArgumentException("Số lượng phải lớn hơn 0");
         }
 
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new EntityNotFoundException("Product not found: " + productId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy sản phẩm: " + productId));
 
         if (product.getStatus() != ProductStatus.ACTIVE) {
-            throw new IllegalArgumentException("Product is not available for purchase");
+            throw new IllegalArgumentException("Sản phẩm hiện không được bán");
         }
 
         // Only enforce stock check when inventory record exists.
@@ -87,7 +87,7 @@ public class CartService {
             available = inv.getQuantityOnHand() - inv.getQuantityReserved();
             if (quantity > available) {
                 throw new IllegalArgumentException(
-                        String.format("Not enough stock. Requested: %d, Available: %d", quantity, available));
+                        String.format("Tồn kho không đủ. Yêu cầu: %d, hiện có: %d", quantity, available));
             }
         }
 
@@ -104,7 +104,7 @@ public class CartService {
             int newQuantity = item.getQuantity() + quantity;
             if (hasInventory && newQuantity > available) {
                 throw new IllegalArgumentException(
-                        String.format("Total quantity exceeds available stock. Requested total: %d, Available: %d",
+                        String.format("Tổng số lượng vượt quá tồn kho. Tổng yêu cầu: %d, hiện có: %d",
                                 newQuantity, available));
             }
             item.setQuantity(newQuantity);
@@ -139,24 +139,24 @@ public class CartService {
     @Transactional
     public CartResponse updateItemQuantity(String userId, String productId, int quantity) {
         Cart cart = cartRepository.findByUserId(userId)
-                .orElseThrow(() -> new EntityNotFoundException("Cart not found for user: " + userId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy giỏ hàng của người dùng: " + userId));
 
         Optional<CartItem> existingItem = cart.getItems().stream()
                 .filter(item -> item.getProductId().equals(productId))
                 .findFirst();
 
         if (existingItem.isEmpty()) {
-            throw new EntityNotFoundException("Item not found in cart: " + productId);
+            throw new EntityNotFoundException("Không tìm thấy sản phẩm trong giỏ hàng: " + productId);
         }
 
         if (quantity <= 0) {
             cart.getItems().remove(existingItem.get());
         } else {
             Product product = productRepository.findById(productId)
-                    .orElseThrow(() -> new EntityNotFoundException("Product not found: " + productId));
+                    .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy sản phẩm: " + productId));
 
             if (product.getStatus() != ProductStatus.ACTIVE) {
-                throw new IllegalArgumentException("Product is not available for purchase");
+                throw new IllegalArgumentException("Sản phẩm hiện không được bán");
             }
 
             // Only enforce stock check when inventory record exists.
@@ -165,7 +165,7 @@ public class CartService {
                 int available = inv.getQuantityOnHand() - inv.getQuantityReserved();
                 if (quantity > available) {
                     throw new IllegalArgumentException(
-                            String.format("Not enough stock. Requested: %d, Available: %d", quantity, available));
+                            String.format("Tồn kho không đủ. Yêu cầu: %d, hiện có: %d", quantity, available));
                 }
             }
 
@@ -188,12 +188,12 @@ public class CartService {
     @Transactional
     public CartResponse removeItem(String userId, String productId) {
         Cart cart = cartRepository.findByUserId(userId)
-                .orElseThrow(() -> new EntityNotFoundException("Cart not found for user: " + userId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy giỏ hàng của người dùng: " + userId));
 
         boolean removed = cart.getItems().removeIf(item -> item.getProductId().equals(productId));
 
         if (!removed) {
-            throw new EntityNotFoundException("Item not found in cart: " + productId);
+            throw new EntityNotFoundException("Không tìm thấy sản phẩm trong giỏ hàng: " + productId);
         }
 
         recalculateTotal(cart);
@@ -207,7 +207,7 @@ public class CartService {
     @Transactional
     public CartResponse clearCart(String userId) {
         Cart cart = cartRepository.findByUserId(userId)
-                .orElseThrow(() -> new EntityNotFoundException("Cart not found for user: " + userId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy giỏ hàng của người dùng: " + userId));
 
         cart.setItems(new ArrayList<>());
         cart.setTotalAmount(BigDecimal.ZERO);

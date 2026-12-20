@@ -18,42 +18,42 @@ import java.util.List;
 @AllArgsConstructor
 public class ProductRequest {
 
-    @NotBlank(message = "SKU is required")
+    @NotBlank(message = "SKU là bắt buộc")
     private String sku;
 
-    @NotBlank(message = "Name is required")
-    @Size(min = 3, max = 200, message = "Name must be between 3 and 200 characters")
+    @NotBlank(message = "Tên là bắt buộc")
+    @Size(min = 3, max = 200, message = "Tên phải từ 3 đến 200 ký tự")
     private String name;
 
     private String slug;
 
-    @NotBlank(message = "Category ID is required")
+    @NotBlank(message = "Mã danh mục là bắt buộc")
     private String categoryId;
 
     private List<String> materialIds;
 
-    @NotNull(message = "Environment is required")
+    @NotNull(message = "Môi trường là bắt buộc")
     private ProductEnvironment environment;
 
     private ProductRoom room;
 
     private Dimensions dimensions;
 
-    @Positive(message = "Weight must be positive")
+    @Positive(message = "Khối lượng phải lớn hơn 0")
     private BigDecimal weight;
 
     private String color;
 
     private String finish;
 
-    @NotNull(message = "Price is required")
-    @DecimalMin(value = "0.01", message = "Price must be greater than 0")
+    @NotNull(message = "Giá là bắt buộc")
+    @DecimalMin(value = "0.01", message = "Giá phải lớn hơn 0")
     private BigDecimal price;
 
-    @DecimalMin(value = "0.0", message = "Sale price cannot be negative")
+    @DecimalMin(value = "0.0", message = "Giá khuyến mãi không được âm")
     private BigDecimal salePrice;
 
-    @Size(min = 1, message = "At least one image is required for active products")
+    @Size(min = 1, message = "Cần ít nhất một ảnh cho sản phẩm đang bán")
     private List<String> images;
 
     private String description;

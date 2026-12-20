@@ -51,7 +51,7 @@ public class CategoryController {
     public ResponseEntity<ApiResponse<CategoryResponse>> create(
             @Valid @RequestBody CategoryRequest request) {
         CategoryResponse created = categoryService.create(request);
-        return ResponseEntity.ok(ApiResponse.success("Category created successfully", created));
+        return ResponseEntity.ok(ApiResponse.success("Đã tạo danh mục", created));
     }
 
     @PutMapping("/{id}")
@@ -61,7 +61,7 @@ public class CategoryController {
             @PathVariable String id,
             @Valid @RequestBody CategoryRequest request) {
         CategoryResponse updated = categoryService.update(id, request);
-        return ResponseEntity.ok(ApiResponse.success("Category updated successfully", updated));
+        return ResponseEntity.ok(ApiResponse.success("Đã cập nhật danh mục", updated));
     }
 
     @DeleteMapping("/{id}")
@@ -69,6 +69,6 @@ public class CategoryController {
     @Operation(summary = "Delete a category", description = "ADMIN only. Fails if category has children.", security = @SecurityRequirement(name = "bearerAuth"))
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable String id) {
         categoryService.delete(id);
-        return ResponseEntity.ok(ApiResponse.success("Category deleted successfully"));
+        return ResponseEntity.ok(ApiResponse.success("Đã xóa danh mục"));
     }
 }

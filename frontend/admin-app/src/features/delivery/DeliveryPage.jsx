@@ -159,13 +159,13 @@ export default function DeliveryPage() {
                         )}
 
                         {r.status === 'SHIPPING' && (
-                            <span className="row-hint" title="Trip tự hoàn thành khi tất cả đơn DELIVERED.">
+                            <span className="row-hint" title="Chuyến xe tự hoàn thành khi tất cả đơn đã giao thành công.">
                                 🚚 Đang giao — tự hoàn thành khi giao xong
                             </span>
                         )}
 
                         {r.status === 'ARRIVED' && (
-                            <span className="row-hint" title="Tài xế đang xử lý đơn cuối. Trip tự hoàn thành khi giao xong.">
+                            <span className="row-hint" title="Tài xế đang xử lý đơn cuối. Chuyến xe tự hoàn thành khi giao xong.">
                                 📍 Đã đến nơi — tự hoàn thành khi giao xong
                             </span>
                         )}

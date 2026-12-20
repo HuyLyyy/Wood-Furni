@@ -94,7 +94,7 @@ public class ProductController {
     public ResponseEntity<ApiResponse<ProductResponse>> create(
             @Valid @RequestBody ProductRequest request) {
         ProductResponse created = productService.create(request);
-        return ResponseEntity.ok(ApiResponse.success("Product created successfully", created));
+        return ResponseEntity.ok(ApiResponse.success("Đã tạo sản phẩm", created));
     }
 
     @PutMapping("/{id}")
@@ -104,7 +104,7 @@ public class ProductController {
             @PathVariable String id,
             @Valid @RequestBody ProductRequest request) {
         ProductResponse updated = productService.update(id, request);
-        return ResponseEntity.ok(ApiResponse.success("Product updated successfully", updated));
+        return ResponseEntity.ok(ApiResponse.success("Đã cập nhật sản phẩm", updated));
     }
 
     @PatchMapping("/{id}/status")
@@ -115,7 +115,7 @@ public class ProductController {
             @PathVariable String id,
             @Valid @RequestBody ProductStatusRequest request) {
         ProductResponse updated = productService.changeStatus(id, request.getStatus());
-        return ResponseEntity.ok(ApiResponse.success("Product status updated successfully", updated));
+        return ResponseEntity.ok(ApiResponse.success("Đã cập nhật trạng thái sản phẩm", updated));
     }
 
     @DeleteMapping("/{id}")
@@ -123,7 +123,7 @@ public class ProductController {
     @Operation(summary = "Delete a product", description = "ADMIN only", security = @SecurityRequirement(name = "bearerAuth"))
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable String id) {
         productService.delete(id);
-        return ResponseEntity.ok(ApiResponse.success("Product deleted successfully"));
+        return ResponseEntity.ok(ApiResponse.success("Đã xóa sản phẩm"));
     }
 
     private boolean isStaff(Authentication authentication) {

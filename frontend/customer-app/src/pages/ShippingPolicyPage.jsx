@@ -36,7 +36,7 @@ export default function ShippingPolicyPage() {
                 <p>
                     Phí = phí theo km (bảng khoảng cách quận) + phụ phí cồng kềnh
                     (dài &gt; 2m / phải dùng tải trung) + phí lầu (không thang máy) + phí lắp ráp
-                    ngoại thành (nếu có). Freeship theo voucher/sự kiện sẽ trừ trực tiếp.
+                    ngoại thành (nếu có). Miễn phí giao hàng theo mã giảm giá/sự kiện sẽ trừ trực tiếp.
                 </p>
                 <ul>
                     <li>Thời gian chuẩn bị 1-3 ngày (CONFIRMED → PROCESSING → SHIPPING).</li>

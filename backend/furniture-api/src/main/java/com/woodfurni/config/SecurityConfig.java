@@ -67,7 +67,7 @@ public class SecurityConfig {
                 // 401 (not the default 403), per API contract.
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(
                         (request, response, authException) ->
-                                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized")))
+                                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Chưa đăng nhập hoặc phiên hết hạn")))
 
                 // Authorization rules
                 .authorizeHttpRequests(auth -> auth

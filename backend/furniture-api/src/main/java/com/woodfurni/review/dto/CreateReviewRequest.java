@@ -16,14 +16,14 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class CreateReviewRequest {
 
-    @NotBlank(message = "Order ID is required")
+    @NotBlank(message = "Mã đơn hàng là bắt buộc")
     private String orderId;
 
-    @NotNull(message = "Rating is required")
-    @Min(value = 1, message = "Rating must be at least 1")
-    @Max(value = 5, message = "Rating cannot exceed 5")
+    @NotNull(message = "Điểm đánh giá là bắt buộc")
+    @Min(value = 1, message = "Điểm đánh giá phải ít nhất là 1")
+    @Max(value = 5, message = "Điểm đánh giá không được vượt quá 5")
     private Integer rating;
 
-    @Size(max = 2000, message = "Comment cannot exceed 2000 characters")
+    @Size(max = 2000, message = "Nội dung bình luận không được vượt quá 2000 ký tự")
     private String comment;
 }

@@ -166,9 +166,9 @@ public class ProductService {
         // product that has stock (e.g. discontinued / seasonal hold).
         if (stored == ProductStatus.OUT_OF_STOCK) return ProductStatus.OUT_OF_STOCK;
 
-        // ACTIVE / DRAFT: surface as ACTIVE when stock exists, or
-        // OUT_OF_STOCK when quantityOnHand is zero.
-        if (stored == ProductStatus.ACTIVE || stored == ProductStatus.DRAFT) {
+        // Only published ACTIVE products derive availability from stock.
+        // DRAFT must stay DRAFT after unpublishing, regardless of inventory.
+        if (stored == ProductStatus.ACTIVE) {
             return onHand > 0 ? ProductStatus.ACTIVE : ProductStatus.OUT_OF_STOCK;
         }
 
@@ -405,13 +405,13 @@ public class ProductService {
 
     public ProductResponse getById(String id) {
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Product not found with id: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy sản phẩm với id: " + id));
         return toResponse(product, null, null);
     }
 
     public ProductResponse getBySlug(String slug) {
         Product product = productRepository.findBySlug(slug)
-                .orElseThrow(() -> new EntityNotFoundException("Product not found with slug: " + slug));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy sản phẩm với slug: " + slug));
         return toResponse(product, null, null);
     }
 
@@ -434,7 +434,7 @@ public class ProductService {
      */
     public List<ProductResponse> findRelated(String productId, int limit) {
         Product source = productRepository.findById(productId)
-                .orElseThrow(() -> new EntityNotFoundException("Product not found with id: " + productId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy sản phẩm với id: " + productId));
 
         final var srcEnv = source.getEnvironment();
         final var srcRoom = source.getRoom();
@@ -539,11 +539,11 @@ public class ProductService {
 
     public ProductResponse create(ProductRequest request) {
         if (productRepository.existsBySku(request.getSku())) {
-            throw new IllegalArgumentException("SKU already exists: " + request.getSku());
+            throw new IllegalArgumentException("SKU đã tồn tại: " + request.getSku());
         }
 
         if (!categoryRepository.existsById(request.getCategoryId())) {
-            throw new IllegalArgumentException("Category not found: " + request.getCategoryId());
+            throw new IllegalArgumentException("Không tìm thấy danh mục: " + request.getCategoryId());
         }
 
         String slug = request.getSlug();
@@ -551,7 +551,7 @@ public class ProductService {
             slug = generateSlug(request.getName());
         }
         if (productRepository.existsBySlug(slug)) {
-            throw new IllegalArgumentException("Slug already exists: " + slug);
+            throw new IllegalArgumentException("Slug đã tồn tại: " + slug);
         }
 
         Product product = Product.builder()
@@ -585,11 +585,11 @@ public class ProductService {
 
     public ProductResponse update(String id, ProductRequest request) {
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Product not found with id: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy sản phẩm với id: " + id));
 
         if (request.getSku() != null && !request.getSku().equals(product.getSku())) {
             if (productRepository.existsBySku(request.getSku())) {
-                throw new IllegalArgumentException("SKU already exists: " + request.getSku());
+                throw new IllegalArgumentException("SKU đã tồn tại: " + request.getSku());
             }
             product.setSku(request.getSku());
         }
@@ -600,14 +600,14 @@ public class ProductService {
 
         if (request.getSlug() != null && !request.getSlug().equals(product.getSlug())) {
             if (productRepository.existsBySlug(request.getSlug())) {
-                throw new IllegalArgumentException("Slug already exists: " + request.getSlug());
+                throw new IllegalArgumentException("Slug đã tồn tại: " + request.getSlug());
             }
             product.setSlug(request.getSlug());
         }
 
         if (request.getCategoryId() != null) {
             if (!categoryRepository.existsById(request.getCategoryId())) {
-                throw new IllegalArgumentException("Category not found: " + request.getCategoryId());
+                throw new IllegalArgumentException("Không tìm thấy danh mục: " + request.getCategoryId());
             }
             product.setCategoryId(request.getCategoryId());
         }
@@ -657,7 +657,7 @@ public class ProductService {
             ProductStatus newStatus = ProductStatus.valueOf(request.getStatus());
             if (newStatus == ProductStatus.ACTIVE) {
                 if (product.getImages() == null || product.getImages().isEmpty()) {
-                    throw new IllegalArgumentException("Cannot publish product without at least one image");
+                    throw new IllegalArgumentException("Không thể công khai sản phẩm khi chưa có ít nhất một hình ảnh");
                 }
                 int onHand = inventoryService.getQuantityOnHand(product.getId());
                 if (onHand <= 0) {
@@ -678,11 +678,11 @@ public class ProductService {
 
     public ProductResponse changeStatus(String id, ProductStatus newStatus) {
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Product not found with id: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy sản phẩm với id: " + id));
 
         if (newStatus == ProductStatus.ACTIVE) {
             if (product.getImages() == null || product.getImages().isEmpty()) {
-                throw new IllegalArgumentException("Cannot publish product without at least one image");
+                throw new IllegalArgumentException("Không thể công khai sản phẩm khi chưa có ít nhất một hình ảnh");
             }
             // Self-healing guard: never expose an ACTIVE product that has
             // zero stock — auto-correct to OUT_OF_STOCK so the customer-app
@@ -705,14 +705,14 @@ public class ProductService {
 
     public void delete(String id) {
         if (!productRepository.existsById(id)) {
-            throw new EntityNotFoundException("Product not found with id: " + id);
+            throw new EntityNotFoundException("Không tìm thấy sản phẩm với id: " + id);
         }
         productRepository.deleteById(id);
     }
 
     public void updateRating(String productId, Double newAverage, Integer newCount) {
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new EntityNotFoundException("Product not found with id: " + productId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy sản phẩm với id: " + productId));
         product.setRatingAverage(newAverage);
         product.setRatingCount(newCount);
         productRepository.save(product);
@@ -757,10 +757,9 @@ public class ProductService {
         // status field, so the value we ship MUST equal the real stock state.
         //
         // Two stock-reactive statuses:
-        //   OUT_OF_STOCK → ALWAYS "Hết hàng" regardless of actual stock
-        //                  (admin intentionally marks it unavailable).
-        //   ACTIVE / DRAFT → "Còn hàng" when onHand > 0, else "Hết hàng".
-        // Other statuses (DISCONTINUED, etc.) pass through unchanged.
+        // Published ACTIVE products derive availability from real stock.
+        // All other stored statuses (including DRAFT after unpublish) pass
+        // through unchanged, so inventory can never republish a draft.
         ProductStatus effectiveStatus = computeEffectiveStatus(product.getStatus(), onHand);
 
         return ProductResponse.builder()

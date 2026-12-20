@@ -154,7 +154,7 @@ const DeliveryNotePrint = ({ order }) => {
 
             <div style={footer()}>
                 <span>WOODFURNI — Nội thất gỗ cao cấp</span>
-                <span>Hotline: 1900 xxxx</span>
+                <span>Đường dây nóng: 1900 xxxx</span>
             </div>
         </div>
     );

@@ -107,7 +107,7 @@ export default function ReviewListPage() {
             <header className="admin-page__header">
                 <div>
                     <h1>Đánh giá sản phẩm</h1>
-                    <p className="admin-page__sub">{totalElements} review</p>
+                    <p className="admin-page__sub">{totalElements} đánh giá</p>
                 </div>
             </header>
 
@@ -158,7 +158,7 @@ export default function ReviewListPage() {
                         rows={items}
                         loading={loading}
                         rowKey="id"
-                        emptyText="Không có review nào khớp bộ lọc."
+                        emptyText="Không có đánh giá nào khớp bộ lọc."
                     />
                     <AdminPagination
                         page={page}

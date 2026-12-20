@@ -69,6 +69,6 @@ public class CustomerAdminController {
     @Operation(summary = "Hard-delete a CUSTOMER account (test/admin cleanup)")
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable String id) {
         customerAdminService.deleteCustomer(id);
-        return ResponseEntity.ok(ApiResponse.success("Customer deleted", null));
+        return ResponseEntity.ok(ApiResponse.success("Đã xóa khách hàng", null));
     }
 }

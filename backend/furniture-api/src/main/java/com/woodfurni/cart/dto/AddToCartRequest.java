@@ -14,10 +14,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class AddToCartRequest {
 
-    @NotBlank(message = "Product ID is required")
+    @NotBlank(message = "Mã sản phẩm là bắt buộc")
     private String productId;
 
-    @NotNull(message = "Quantity is required")
-    @Min(value = 1, message = "Quantity must be at least 1")
+    @NotNull(message = "Số lượng là bắt buộc")
+    @Min(value = 1, message = "Số lượng phải ít nhất là 1")
     private Integer quantity;
 }

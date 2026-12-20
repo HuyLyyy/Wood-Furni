@@ -29,8 +29,8 @@ public class ReceiveReturnRequest {
      * - 0 = customer rejected this item
      * - > 0 = quantity the customer actually accepted (≤ original quantity)
      */
-    @NotNull(message = "Item quantities are required")
-    @Size(min = 1, message = "At least one item is required")
+    @NotNull(message = "Số lượng các sản phẩm là bắt buộc")
+    @Size(min = 1, message = "Cần ít nhất một sản phẩm")
     private List<ItemReceipt> items;
 
     /**
@@ -43,10 +43,10 @@ public class ReceiveReturnRequest {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class ItemReceipt {
-        @NotNull(message = "Item index is required")
+        @NotNull(message = "Chỉ số sản phẩm là bắt buộc")
         private Integer itemIndex;
 
-        @NotNull(message = "Received quantity is required")
+        @NotNull(message = "Số lượng nhận là bắt buộc")
         private Integer receivedQuantity;
     }
 }

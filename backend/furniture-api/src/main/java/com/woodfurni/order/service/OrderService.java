@@ -115,10 +115,10 @@ public class OrderService {
     public OrderResponse checkout(String userId, CheckoutRequest request) {
         // --- Step 1: Load cart ---
         Cart cart = cartRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Cart not found for user: " + userId));
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy giỏ hàng của người dùng: " + userId));
 
         if (cart.getItems() == null || cart.getItems().isEmpty()) {
-            throw new IllegalArgumentException("Cart is empty. Add items before checkout.");
+            throw new IllegalArgumentException("Giỏ hàng trống. Vui lòng thêm sản phẩm trước khi đặt hàng.");
         }
 
         // --- Step 1b: Resolve which cart items to checkout ---
@@ -156,7 +156,7 @@ public class OrderService {
 
         // --- Step 2: Load shipping address (embedded inside User per spec Mục 3.2) ---
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy người dùng: " + userId));
 
         Address address = null;
         if (user.getAddresses() != null) {
@@ -169,7 +169,7 @@ public class OrderService {
         }
         if (address == null) {
             throw new EntityNotFoundException(
-                    "Shipping address not found in user's profile: " + request.getAddressId());
+                    "Không tìm thấy địa chỉ giao hàng trong hồ sơ người dùng: " + request.getAddressId());
         }
 
         ShippingAddress shippingAddress = ShippingAddress.builder()
@@ -214,7 +214,7 @@ public class OrderService {
                         request.getPromotionCode(), subtotal);
 
                 if (!promoResult.isValid()) {
-                    throw new IllegalArgumentException("Invalid promotion: " + promoResult.getMessage());
+                    throw new IllegalArgumentException("Khuyến mãi không hợp lệ: " + promoResult.getMessage());
                 }
 
                 discountAmount = promoResult.getDiscountAmount();
@@ -338,7 +338,7 @@ public class OrderService {
             if (inventoryReserved) {
                 rollbackReservations(reservedItems);
             }
-            throw new IllegalArgumentException("Insufficient stock: " + e.getMessage());
+            throw new IllegalArgumentException("Tồn kho không đủ: " + e.getMessage());
         } catch (Exception e) {
             log.error("Checkout failed for user {}: {}", userId, e.getMessage(), e);
             if (inventoryReserved) {
@@ -625,10 +625,10 @@ public class OrderService {
      */
     public OrderResponse getOrderById(String orderId, String userId, boolean isAdmin) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new EntityNotFoundException("Order not found: " + orderId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy đơn hàng: " + orderId));
 
         if (!isAdmin && !order.getCustomerId().equals(userId)) {
-            throw new IllegalArgumentException("Access denied to this order");
+            throw new IllegalArgumentException("Không có quyền truy cập đơn hàng này");
         }
 
         return toResponse(order, null, null);
@@ -653,13 +653,13 @@ public class OrderService {
     @Transactional
     public OrderResponse updateStatus(String orderId, String newStatus, String actorUserId, String role) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new EntityNotFoundException("Order not found: " + orderId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy đơn hàng: " + orderId));
 
         OrderStatus target;
         try {
             target = OrderStatus.valueOf(newStatus.toUpperCase());
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid status: " + newStatus);
+            throw new IllegalArgumentException("Trạng thái không hợp lệ: " + newStatus);
         }
 
         OrderStatus current = order.getStatus();
@@ -714,16 +714,16 @@ public class OrderService {
     @Transactional
     public OrderResponse sendToWarehouse(String orderId, String actorUserId, String role) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new EntityNotFoundException("Order not found: " + orderId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy đơn hàng: " + orderId));
 
         if (order.getStatus() != OrderStatus.CONFIRMED) {
             throw new IllegalArgumentException(
-                    "Chỉ đơn hàng ở trạng thái CONFIRMED mới có thể gửi qua Warehouse. Trạng thái hiện tại: "
+                    "Chỉ đơn hàng ở trạng thái CONFIRMED mới có thể gửi qua Kho. Trạng thái hiện tại: "
                             + order.getStatus().name());
         }
 
         if (!"ADMIN".equals(role) && !"SALES".equals(role)) {
-            throw new IllegalArgumentException("Chỉ Sales mới được gửi đơn qua Warehouse.");
+            throw new IllegalArgumentException("Chỉ nhân viên bán hàng mới được gửi đơn qua Kho.");
         }
 
         order.setStatus(OrderStatus.PROCESSING);
@@ -748,7 +748,7 @@ public class OrderService {
     @Transactional
     public OrderResponse markPrepared(String orderId, String actorUserId, String role) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new EntityNotFoundException("Order not found: " + orderId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy đơn hàng: " + orderId));
 
         if (order.getStatus() != OrderStatus.PROCESSING) {
             throw new IllegalArgumentException(
@@ -757,7 +757,7 @@ public class OrderService {
         }
 
         if (!"ADMIN".equals(role) && !"WAREHOUSE".equals(role)) {
-            throw new IllegalArgumentException("Chỉ nhân viên Warehouse mới được đánh dấu đơn đã chuẩn bị xong.");
+            throw new IllegalArgumentException("Chỉ nhân viên Kho mới được đánh dấu đơn đã chuẩn bị xong.");
         }
 
         order.setStatus(OrderStatus.SHIPPING);
@@ -795,11 +795,11 @@ public class OrderService {
     public OrderResponse addTrackingUpdate(String orderId, TrackingUpdateRequest request,
                                            String actorUserId) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new EntityNotFoundException("Order not found: " + orderId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy đơn hàng: " + orderId));
 
         if (order.getStatus() != OrderStatus.SHIPPING) {
             throw new IllegalArgumentException(
-                    "Chỉ cập nhật tracking khi đơn đang giao. Trạng thái hiện tại: "
+                    "Chỉ cập nhật vận đơn khi đơn đang giao. Trạng thái hiện tại: "
                             + order.getStatus().name());
         }
 
@@ -857,7 +857,7 @@ public class OrderService {
      */
     public List<TrackingUpdate> getTrackingUpdates(String orderId) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new EntityNotFoundException("Order not found: " + orderId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy đơn hàng: " + orderId));
         return order.getTrackingUpdates();
     }
 
@@ -872,11 +872,11 @@ public class OrderService {
     public List<TrackingUpdate> getTrackingUpdatesForUser(String orderId, String actorUserId,
                                                           boolean isStaff) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new EntityNotFoundException("Order not found: " + orderId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy đơn hàng: " + orderId));
 
         if (!isStaff && !order.getCustomerId().equals(actorUserId)) {
             throw new IllegalArgumentException(
-                    "Bạn không có quyền xem tracking của đơn hàng này.");
+                    "Bạn không có quyền xem vận đơn của đơn hàng này.");
         }
 
         return order.getTrackingUpdates();
@@ -893,14 +893,14 @@ public class OrderService {
     @Transactional
     public OrderResponse cancelOrder(String orderId, String userId, boolean isAdmin, String reason) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new EntityNotFoundException("Order not found: " + orderId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy đơn hàng: " + orderId));
 
         if (!isAdmin && !order.getCustomerId().equals(userId)) {
-            throw new IllegalArgumentException("Access denied");
+            throw new IllegalArgumentException("Không có quyền truy cập");
         }
 
         if (order.getStatus() != OrderStatus.PENDING && order.getStatus() != OrderStatus.CONFIRMED) {
-            throw new IllegalArgumentException("Only PENDING or CONFIRMED orders can be cancelled");
+            throw new IllegalArgumentException("Chỉ có thể hủy đơn ở trạng thái chờ xác nhận hoặc đã xác nhận");
         }
 
         String normalizedReason = (reason == null) ? null : reason.trim();
@@ -961,7 +961,7 @@ public class OrderService {
      */
     public OrderResponse forceCancelWithPromotion(String orderId, String actorUserId, String reason) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new EntityNotFoundException("Order not found: " + orderId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy đơn hàng: " + orderId));
 
         boolean hasPromotion = order.getPromotionCode() != null
                 && !order.getPromotionCode().isBlank()
@@ -1231,35 +1231,35 @@ public class OrderService {
 
         // ADMIN bypasses all role checks; if ADMIN fails it must be invalid transition
         if (isAdmin) {
-            return String.format("Invalid status transition: %s → %s", from.name(), to.name());
+            return String.format("Chuyển trạng thái không hợp lệ: %s → %s", from.name(), to.name());
         }
 
         // Role-specific messages
         return switch (from) {
             case PENDING -> {
                 if (to == OrderStatus.CONFIRMED && !"SALES".equals(role) && !"ADMIN".equals(role))
-                    yield "Chỉ Sales mới được xác nhận đơn hàng.";
-                yield String.format("Invalid status transition: %s → %s", from.name(), to.name());
+                    yield "Chỉ nhân viên bán hàng mới được xác nhận đơn hàng.";
+                yield String.format("Chuyển trạng thái không hợp lệ: %s → %s", from.name(), to.name());
             }
             case CONFIRMED -> {
                 if (to == OrderStatus.PROCESSING && !"SALES".equals(role) && !"ADMIN".equals(role))
-                    yield "Chỉ Sales mới được gửi đơn qua Warehouse.";
+                    yield "Chỉ nhân viên bán hàng mới được gửi đơn qua Kho.";
                 if (to == OrderStatus.CANCELLED && !"ADMIN".equals(role))
                     yield "Chỉ Admin mới được hủy đơn ở trạng thái CONFIRMED.";
-                yield String.format("Invalid status transition: %s → %s", from.name(), to.name());
+                yield String.format("Chuyển trạng thái không hợp lệ: %s → %s", from.name(), to.name());
             }
             case PROCESSING -> {
                 if (to == OrderStatus.SHIPPING && !"WAREHOUSE".equals(role) && !"ADMIN".equals(role))
-                    yield "Chỉ nhân viên Warehouse mới được đánh dấu đơn đã chuẩn bị xong.";
-                yield String.format("Invalid status transition: %s → %s", from.name(), to.name());
+                    yield "Chỉ nhân viên Kho mới được đánh dấu đơn đã chuẩn bị xong.";
+                yield String.format("Chuyển trạng thái không hợp lệ: %s → %s", from.name(), to.name());
             }
             case SHIPPING -> {
                 if (to == OrderStatus.DELIVERED
                         && !"SALES".equals(role) && !"WAREHOUSE".equals(role) && !"ADMIN".equals(role))
-                    yield "Chỉ Sales hoặc Warehouse mới được xác nhận giao hàng thành công.";
-                yield String.format("Invalid status transition: %s → %s", from.name(), to.name());
+                    yield "Chỉ nhân viên bán hàng hoặc nhân viên Kho mới được xác nhận giao hàng thành công.";
+                yield String.format("Chuyển trạng thái không hợp lệ: %s → %s", from.name(), to.name());
             }
-            default -> String.format("Invalid status transition: %s → %s", from.name(), to.name());
+            default -> String.format("Chuyển trạng thái không hợp lệ: %s → %s", from.name(), to.name());
         };
     }
 
@@ -1288,7 +1288,7 @@ public class OrderService {
     @Transactional
     public OrderResponse receiveReturn(String orderId, ReceiveReturnRequest request, String actorUserId) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new EntityNotFoundException("Order not found: " + orderId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy đơn hàng: " + orderId));
 
         if (order.getStatus() != OrderStatus.SHIPPING) {
             throw new IllegalArgumentException(
@@ -1383,7 +1383,7 @@ public class OrderService {
         // Add tracking update if there's a note
         if (historyNote != null && !historyNote.isBlank()) {
             TrackingUpdate receiptNote = TrackingUpdate.builder()
-                    .status("RECEIVED")
+                    .status("Đã nhận hàng")
                     .note(historyNote)
                     .updatedAt(Instant.now())
                     .updatedBy(actorUserId)

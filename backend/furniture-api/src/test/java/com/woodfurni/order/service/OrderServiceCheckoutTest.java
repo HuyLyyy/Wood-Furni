@@ -276,7 +276,7 @@ class OrderServiceCheckoutTest {
             IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                     () -> orderService.checkout(USER_ID, checkoutRequest));
 
-            assertTrue(ex.getMessage().contains("Insufficient stock"));
+            assertTrue(ex.getMessage().contains("Tồn kho không đủ"));
             // PRODUCT_A was fully reserved before PRODUCT_B failed → rollback PRODUCT_A only
             verify(inventoryService, times(1)).release(eq(PRODUCT_A), eq(2));
             verify(inventoryService, never()).release(eq(PRODUCT_B), anyInt());
@@ -295,7 +295,7 @@ class OrderServiceCheckoutTest {
             IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                     () -> orderService.checkout(USER_ID, checkoutRequest));
 
-            assertTrue(ex.getMessage().contains("Insufficient stock"));
+            assertTrue(ex.getMessage().contains("Tồn kho không đủ"));
             verify(inventoryService, never()).release(anyString(), anyInt());
             verify(orderRepository, never()).save(any(Order.class));
         }
@@ -326,7 +326,7 @@ class OrderServiceCheckoutTest {
             IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                     () -> orderService.checkout(USER_ID, reqWithPromo));
 
-            assertTrue(ex.getMessage().contains("Invalid promotion"));
+            assertTrue(ex.getMessage().contains("Khuyến mãi không hợp lệ"));
             assertTrue(ex.getMessage().contains("hết hạn"));
             verify(inventoryService).release(eq(PRODUCT_A), eq(2));
             verify(inventoryService).release(eq(PRODUCT_B), eq(1));
@@ -354,7 +354,7 @@ class OrderServiceCheckoutTest {
             IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                     () -> orderService.checkout(USER_ID, checkoutRequest));
 
-            assertEquals("Cart is empty. Add items before checkout.", ex.getMessage());
+            assertEquals("Giỏ hàng trống. Vui lòng thêm sản phẩm trước khi đặt hàng.", ex.getMessage());
             // calculateFee is NEVER called for empty cart (throws before shipping check)
             verify(shippingService, never()).calculateFee(anyString(), anyString());
             verify(inventoryService, never()).reserve(anyString(), anyInt());
@@ -379,7 +379,7 @@ class OrderServiceCheckoutTest {
             Exception ex = assertThrows(Exception.class,
                     () -> orderService.checkout(USER_ID, checkoutRequest));
 
-            assertTrue(ex.getMessage().contains("not found"));
+            assertTrue(ex.getMessage().contains("Không tìm thấy"));
             // calculateFee is NEVER called when address is not found
             verify(shippingService, never()).calculateFee(anyString(), anyString());
             verify(inventoryService, never()).reserve(anyString(), anyInt());

@@ -24,11 +24,11 @@ import lombok.NoArgsConstructor;
 public class InventoryAdjustRequest {
 
     /** Must be one of the enum constants from {@link AdjustmentReason}. */
-    @NotNull(message = "Reason code is required")
+    @NotNull(message = "Mã lý do là bắt buộc")
     private AdjustmentReason reasonCode;
 
-    @NotNull(message = "Delta is required")
-    @Min(value = -10000, message = "Delta out of range")
+    @NotNull(message = "Giá trị thay đổi là bắt buộc")
+    @Min(value = -10000, message = "Giá trị thay đổi nằm ngoài phạm vi cho phép")
     private Integer delta;
 
     /** Optional free-form remark from staff. Persists for context. */

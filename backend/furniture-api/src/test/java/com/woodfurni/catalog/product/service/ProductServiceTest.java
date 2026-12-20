@@ -81,7 +81,7 @@ class ProductServiceTest {
                 IllegalArgumentException.class,
                 () -> productService.changeStatus(PRODUCT_ID, ProductStatus.ACTIVE)
         );
-        assertTrue(ex.getMessage().toLowerCase().contains("image"));
+        assertTrue(ex.getMessage().toLowerCase().contains("ảnh"));
 
         // MUST NOT have saved
         verify(productRepository, never()).save(any(Product.class));
@@ -102,12 +102,29 @@ class ProductServiceTest {
         when(productRepository.findById(PRODUCT_ID)).thenReturn(Optional.of(product));
         when(productRepository.save(any(Product.class))).thenAnswer(inv -> inv.getArgument(0));
 
+        when(inventoryService.getQuantityOnHand(PRODUCT_ID)).thenReturn(5);
         ProductResponse resp = productService.changeStatus(PRODUCT_ID, ProductStatus.ACTIVE);
 
-        assertNotNull(resp);
+        assertEquals(ProductStatus.ACTIVE, resp.getStatus());
         ArgumentCaptor<Product> captor = ArgumentCaptor.forClass(Product.class);
         verify(productRepository).save(captor.capture());
         assertEquals(ProductStatus.ACTIVE, captor.getValue().getStatus());
+    }
+
+    @Test
+    @DisplayName("Unpublish preserves DRAFT both with and without stock")
+    void unpublish_PreservesDraftRegardlessOfStock() {
+        Product product = Product.builder().id(PRODUCT_ID)
+                .status(ProductStatus.ACTIVE).build();
+        when(productRepository.findById(PRODUCT_ID)).thenReturn(Optional.of(product));
+        when(productRepository.save(any(Product.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(inventoryService.getQuantityOnHand(PRODUCT_ID)).thenReturn(5, 0);
+
+        assertEquals(ProductStatus.DRAFT,
+                productService.changeStatus(PRODUCT_ID, ProductStatus.DRAFT).getStatus());
+        assertEquals(ProductStatus.DRAFT,
+                productService.changeStatus(PRODUCT_ID, ProductStatus.DRAFT).getStatus());
+        assertEquals(ProductStatus.DRAFT, product.getStatus());
     }
 
     // ============================================================
@@ -178,7 +195,7 @@ class ProductServiceTest {
                 IllegalArgumentException.class,
                 () -> productService.create(req)
         );
-        assertTrue(ex.getMessage().contains("Category"));
+        assertTrue(ex.getMessage().contains("danh mục"));
 
         verify(productRepository, never()).save(any(Product.class));
         verify(inventoryService, never()).initForProduct(anyString());

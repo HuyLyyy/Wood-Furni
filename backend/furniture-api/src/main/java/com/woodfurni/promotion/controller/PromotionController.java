@@ -50,7 +50,7 @@ public class PromotionController {
     public ResponseEntity<ApiResponse<PromotionResponse>> create(
             @Valid @RequestBody PromotionRequest request) {
         PromotionResponse created = promotionService.create(request);
-        return ResponseEntity.ok(ApiResponse.success("Promotion created successfully", created));
+        return ResponseEntity.ok(ApiResponse.success("Đã tạo khuyến mãi", created));
     }
 
     @PutMapping("/{id}")
@@ -60,7 +60,7 @@ public class PromotionController {
             @PathVariable String id,
             @Valid @RequestBody PromotionRequest request) {
         PromotionResponse updated = promotionService.update(id, request);
-        return ResponseEntity.ok(ApiResponse.success("Promotion updated successfully", updated));
+        return ResponseEntity.ok(ApiResponse.success("Đã cập nhật khuyến mãi", updated));
     }
 
     @DeleteMapping("/{id}")
@@ -68,7 +68,7 @@ public class PromotionController {
     @Operation(summary = "Delete a promotion", description = "ADMIN only", security = @SecurityRequirement(name = "bearerAuth"))
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable String id) {
         promotionService.delete(id);
-        return ResponseEntity.ok(ApiResponse.success("Promotion deleted successfully"));
+        return ResponseEntity.ok(ApiResponse.success("Đã xóa khuyến mãi"));
     }
 
     @PostMapping("/validate")

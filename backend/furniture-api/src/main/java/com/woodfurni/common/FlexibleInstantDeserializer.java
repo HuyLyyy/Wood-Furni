@@ -59,8 +59,8 @@ public class FlexibleInstantDeserializer extends JsonDeserializer<Instant> {
         }
 
         throw new IOException(
-                "Cannot parse \"" + value + "\" as Instant. " +
-                "Expected: ISO-8601 (e.g. 2026-10-01T08:49:00.000Z) " +
-                "or datetime-local (yyyy-MM-ddTHH:mm).");
+                "Không thể phân tích \"" + value + "\" thành thời gian. " +
+                "Định dạng mong đợi: ISO-8601 (ví dụ 2026-10-01T08:49:00.000Z) " +
+                " hoặc datetime-local (yyyy-MM-ddTHH:mm).");
     }
 }

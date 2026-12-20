@@ -20,19 +20,19 @@ public class AddressRequest {
 
     private String label;
 
-    @NotBlank(message = "Address line is required")
+    @NotBlank(message = "Địa chỉ là bắt buộc")
     private String line1;
 
-    @NotBlank(message = "Ward is required")
+    @NotBlank(message = "Phường/xã là bắt buộc")
     private String ward;
 
-    @NotBlank(message = "District is required")
+    @NotBlank(message = "Quận/huyện là bắt buộc")
     private String district;
 
-    @NotBlank(message = "City is required")
+    @NotBlank(message = "Tỉnh/thành phố là bắt buộc")
     private String city;
 
-    @NotBlank(message = "Phone is required")
+    @NotBlank(message = "Số điện thoại là bắt buộc")
     private String phone;
 
     private Boolean isDefault;

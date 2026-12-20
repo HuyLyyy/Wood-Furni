@@ -23,16 +23,16 @@ import lombok.NoArgsConstructor;
 public class TrackingUpdateRequest {
 
     /** Short status label: "Đã lấy hàng", "Đang vận chuyển", "Đến kho phân loại", "Đang giao", ... */
-    @NotBlank
-    @Size(max = 100)
+    @NotBlank(message = "Trạng thái không được để trống")
+    @Size(max = 100, message = "Trạng thái không được vượt quá 100 ký tự")
     private String status;
 
     /** Current shipment location, e.g. "Kho HN", "Quận 1, HCM". */
-    @Size(max = 255)
+    @Size(max = 255, message = "Vị trí không được vượt quá 255 ký tự")
     private String location;
 
     /** Optional free-text note. */
-    @Size(max = 1000)
+    @Size(max = 1000, message = "Ghi chú không được vượt quá 1000 ký tự")
     private String note;
 
     /**

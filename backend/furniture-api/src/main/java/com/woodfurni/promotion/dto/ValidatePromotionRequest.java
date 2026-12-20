@@ -20,10 +20,10 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 public class ValidatePromotionRequest {
 
-    @NotBlank(message = "Code is required")
+    @NotBlank(message = "Mã là bắt buộc")
     private String code;
 
-    @NotNull(message = "Cart total is required")
-    @PositiveOrZero(message = "Cart total must be non-negative")
+    @NotNull(message = "Tổng giá trị giỏ hàng là bắt buộc")
+    @PositiveOrZero(message = "Tổng giá trị giỏ hàng không được âm")
     private BigDecimal cartTotal;
 }

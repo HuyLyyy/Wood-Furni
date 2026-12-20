@@ -118,13 +118,13 @@ export default function OrderListPage() {
                         ))}
                     </select>
                 </FormField>
-                <FormField label="Mã khách hàng (ObjectId)" htmlFor="filter-customer">
+                <FormField label="Mã khách hàng (ID)" htmlFor="filter-customer">
                     <input
                         id="filter-customer"
                         type="text"
                         value={filters.customerId || ''}
                         onChange={(e) => setFilters({ customerId: e.target.value })}
-                        placeholder="ObjectId đầy đủ…"
+                        placeholder="ID đầy đủ…"
                     />
                 </FormField>
 

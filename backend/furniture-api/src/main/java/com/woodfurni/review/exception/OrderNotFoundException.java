@@ -9,7 +9,7 @@ public class OrderNotFoundException extends RuntimeException {
     private final String orderId;
 
     public OrderNotFoundException(String orderId) {
-        super("Order not found: " + orderId);
+        super("Không tìm thấy đơn hàng: " + orderId);
         this.orderId = orderId;
     }
 

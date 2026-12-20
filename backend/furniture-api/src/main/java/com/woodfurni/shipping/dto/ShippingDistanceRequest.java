@@ -19,13 +19,13 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 public class ShippingDistanceRequest {
 
-    @NotBlank(message = "City is required")
+    @NotBlank(message = "Tỉnh/thành phố là bắt buộc")
     private String city;
 
-    @NotBlank(message = "District is required")
+    @NotBlank(message = "Quận/huyện là bắt buộc")
     private String district;
 
-    @Min(value = 0, message = "Distance cannot be negative")
+    @Min(value = 0, message = "Khoảng cách không được âm")
     private BigDecimal distanceKm;
 
     public static ShippingDistance toEntity(ShippingDistanceRequest r) {

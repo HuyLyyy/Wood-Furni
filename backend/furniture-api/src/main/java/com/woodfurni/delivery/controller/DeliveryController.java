@@ -215,7 +215,7 @@ public class DeliveryController {
     @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE', 'SALES')")
     @Operation(summary = "Audit các dòng nextDeliveryDate bị corrupted")
     public ResponseEntity<ApiResponse<Object>> auditCorruptedDates() {
-        return ResponseEntity.ok(ApiResponse.success("Audit result",
+        return ResponseEntity.ok(ApiResponse.success("Kết quả kiểm tra",
                 deliveryService.auditCorruptedNextDeliveryDates()));
     }
 

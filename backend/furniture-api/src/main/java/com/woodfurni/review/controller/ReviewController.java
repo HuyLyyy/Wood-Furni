@@ -60,7 +60,7 @@ public class ReviewController {
                 request.getOrderId(),
                 request.getRating(),
                 request.getComment());
-        return ResponseEntity.ok(ApiResponse.success("Review submitted successfully", review));
+        return ResponseEntity.ok(ApiResponse.success("Đã gửi đánh giá", review));
     }
 
     @PatchMapping("/reviews/{id}/status")
@@ -71,7 +71,7 @@ public class ReviewController {
             @PathVariable String id,
             @Valid @RequestBody UpdateReviewStatusRequest request) {
         ReviewResponse review = reviewService.updateStatus(id, request.getStatus());
-        return ResponseEntity.ok(ApiResponse.success("Review status updated", review));
+        return ResponseEntity.ok(ApiResponse.success("Đã cập nhật trạng thái đánh giá", review));
     }
 
     @PutMapping("/reviews/{id}")
@@ -89,7 +89,7 @@ public class ReviewController {
                 userId, isAdmin, id,
                 request.getRating(),
                 request.getComment());
-        return ResponseEntity.ok(ApiResponse.success("Review updated successfully", updated));
+        return ResponseEntity.ok(ApiResponse.success("Đã cập nhật đánh giá", updated));
     }
 
     @DeleteMapping("/reviews/{id}")
@@ -103,7 +103,7 @@ public class ReviewController {
         String userId = userDetails.getUsername();
         boolean isAdmin = hasAdminRole(userDetails);
         reviewService.delete(userId, isAdmin, id);
-        return ResponseEntity.ok(ApiResponse.success("Review deleted successfully"));
+        return ResponseEntity.ok(ApiResponse.success("Đã xóa đánh giá"));
     }
 
     private boolean hasAdminRole(UserDetails userDetails) {

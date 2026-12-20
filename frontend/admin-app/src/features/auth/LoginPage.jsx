@@ -69,7 +69,7 @@ export default function LoginPage() {
                 <div className="login-card__brand">
                     <span className="login-card__brand-mark">W</span>
                     <h1 className="login-card__title">WOODFURNI Admin</h1>
-                    <p className="login-card__sub">Dành cho nhân viên — Admin, Sales, Warehouse, Content</p>
+                    <p className="login-card__sub">Dành cho nhân viên — Quản trị, Bán hàng, Kho, Nội dung</p>
                 </div>
 
                 {topError && (

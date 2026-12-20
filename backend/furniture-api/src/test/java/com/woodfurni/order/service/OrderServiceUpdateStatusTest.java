@@ -120,7 +120,7 @@ class OrderServiceUpdateStatusTest {
             IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                     () -> orderService.updateStatus(ORDER_ID, "CONFIRMED", ACTOR_ID, "WAREHOUSE"));
 
-            assertTrue(ex.getMessage().contains("Sales"));
+            assertTrue(ex.getMessage().contains("nhân viên bán hàng"));
             verify(orderRepository, never()).save(any());
         }
 
@@ -166,7 +166,7 @@ class OrderServiceUpdateStatusTest {
             IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                     () -> orderService.updateStatus(ORDER_ID, "PROCESSING", ACTOR_ID, "SALES"));
 
-            assertTrue(ex.getMessage().contains("Invalid status transition"),
+            assertTrue(ex.getMessage().contains("Chuyển trạng thái không hợp lệ"),
                     "Generic endpoint must reject CONFIRMED → PROCESSING; got: " + ex.getMessage());
             verify(orderRepository, never()).save(any());
         }
@@ -180,7 +180,7 @@ class OrderServiceUpdateStatusTest {
             IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                     () -> orderService.sendToWarehouse(ORDER_ID, ACTOR_ID, "WAREHOUSE"));
 
-            assertTrue(ex.getMessage().contains("Sales"));
+            assertTrue(ex.getMessage().contains("nhân viên bán hàng"));
             verify(orderRepository, never()).save(any());
         }
 
@@ -193,8 +193,8 @@ class OrderServiceUpdateStatusTest {
             IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                     () -> orderService.updateStatus(ORDER_ID, "PROCESSING", ACTOR_ID, "WAREHOUSE"));
 
-            assertTrue(ex.getMessage().contains("Sales"),
-                    "Error message must direct non-Sales to use /send-to-warehouse; got: " + ex.getMessage());
+            assertTrue(ex.getMessage().contains("nhân viên bán hàng"),
+                    "Thông báo lỗi phải hướng dẫn dùng /send-to-warehouse; got: " + ex.getMessage());
             verify(orderRepository, never()).save(any());
         }
     }
@@ -224,7 +224,7 @@ class OrderServiceUpdateStatusTest {
             IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                     () -> orderService.markPrepared(ORDER_ID, ACTOR_ID, "SALES"));
 
-            assertTrue(ex.getMessage().contains("Warehouse"));
+            assertTrue(ex.getMessage().contains("Kho"));
             verify(orderRepository, never()).save(any());
         }
 
@@ -239,7 +239,7 @@ class OrderServiceUpdateStatusTest {
             IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                     () -> orderService.updateStatus(ORDER_ID, "SHIPPING", ACTOR_ID, "WAREHOUSE"));
 
-            assertTrue(ex.getMessage().contains("Invalid status transition"));
+            assertTrue(ex.getMessage().contains("Chuyển trạng thái không hợp lệ"));
             verify(orderRepository, never()).save(any());
         }
 
@@ -256,8 +256,8 @@ class OrderServiceUpdateStatusTest {
             IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                     () -> orderService.updateStatus(ORDER_ID, "SHIPPING", ACTOR_ID, "SALES"));
 
-            assertTrue(ex.getMessage().contains("Warehouse"),
-                    "Error message must direct Sales to wait for Warehouse; got: " + ex.getMessage());
+            assertTrue(ex.getMessage().contains("Kho"),
+                    "Thông báo lỗi phải hướng dẫn Sales đợi Kho xác nhận; got: " + ex.getMessage());
             verify(orderRepository, never()).save(any());
         }
     }
@@ -299,8 +299,8 @@ class OrderServiceUpdateStatusTest {
             IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                     () -> orderService.updateStatus(ORDER_ID, "DELIVERED", ACTOR_ID, "CONTENT"));
 
-            assertTrue(ex.getMessage().contains("Sales") || ex.getMessage().contains("Warehouse"),
-                    "Error message must name the roles that own SHIPPING → DELIVERED; got: " + ex.getMessage());
+            assertTrue(ex.getMessage().contains("bán hàng") || ex.getMessage().contains("Kho"),
+                    "Thông báo lỗi phải nêu rõ vai trò được xác nhận giao hàng; got: " + ex.getMessage());
             verify(orderRepository, never()).save(any());
         }
     }

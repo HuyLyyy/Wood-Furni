@@ -8,7 +8,7 @@ package com.woodfurni.review.exception;
 public class OrderOwnershipException extends RuntimeException {
 
     public OrderOwnershipException() {
-        super("Order does not belong to this user");
+        super("Đơn hàng không thuộc về người dùng này");
     }
 
     public OrderOwnershipException(String message) {

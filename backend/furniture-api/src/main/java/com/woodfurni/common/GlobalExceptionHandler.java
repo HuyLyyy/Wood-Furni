@@ -52,7 +52,7 @@ public class GlobalExceptionHandler {
                 })
                 .collect(Collectors.toList());
 
-        ApiResponse<Object> response = ApiResponse.error("Validation failed", fieldErrors);
+        ApiResponse<Object> response = ApiResponse.error("Dữ liệu không hợp lệ", fieldErrors);
         return ResponseEntity.badRequest().body(response);
     }
 
@@ -144,8 +144,8 @@ public class GlobalExceptionHandler {
         Throwable cause = ex.getMostSpecificCause();
         String rootMsg = cause != null ? cause.getMessage() : ex.getMessage();
         // Keep the message short — stack frames confuse Swagger UI testers.
-        String message = "Malformed request body: "
-                + (rootMsg != null ? rootMsg.split("\\R", 2)[0] : "unknown");
+        String message = "Nội dung yêu cầu không đúng định dạng: "
+                + (rootMsg != null ? rootMsg.split("\\R", 2)[0] : "không xác định");
         // Log full stack for ops, but only return the cause's first line
         // to the client so the response stays small.
         log.warn("Malformed request body: {}", rootMsg);
@@ -172,7 +172,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Object>> handleSecurityException(Exception ex) {
         boolean authenticated = ex instanceof AccessDeniedException;
         ApiResponse<Object> response = ApiResponse.error(
-                authenticated ? "Forbidden" : "Unauthorized");
+                authenticated ? "Không có quyền truy cập" : "Chưa đăng nhập hoặc phiên hết hạn");
         return ResponseEntity.status(authenticated ? HttpStatus.FORBIDDEN : HttpStatus.UNAUTHORIZED)
                 .body(response);
     }
@@ -189,7 +189,7 @@ public class GlobalExceptionHandler {
         // number instead of just "NullPointerException" in the response body.
         log.error("Unhandled exception caught by GlobalExceptionHandler", ex);
         ApiResponse<Object> response = ApiResponse.error(
-                "An unexpected error occurred: " + ex.getClass().getSimpleName());
+                "Đã xảy ra lỗi không mong muốn: " + ex.getClass().getSimpleName());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
     }
 }

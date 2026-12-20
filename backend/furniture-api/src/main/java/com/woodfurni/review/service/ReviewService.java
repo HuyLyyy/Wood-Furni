@@ -82,7 +82,7 @@ public class ReviewService {
         // --- CHECK 3: Order must be DELIVERED → 400 ---
         if (order.getStatus() != OrderStatus.DELIVERED) {
             throw new IllegalArgumentException(
-                    "Only delivered orders can be reviewed. Current status: " + order.getStatus().name());
+                    "Chỉ đơn đã giao mới được đánh giá. Trạng thái hiện tại: " + order.getStatus().name());
         }
 
         // --- CHECK 4: Product must exist in Order.items → 400 ---
@@ -90,7 +90,7 @@ public class ReviewService {
                 .anyMatch(item -> item.getProductId().equals(productId));
         if (!productInOrder) {
             throw new IllegalArgumentException(
-                    "This product was not in order " + order.getOrderNumber());
+                    "Sản phẩm này không có trong đơn hàng " + order.getOrderNumber());
         }
 
         // --- CHECK 5: No duplicate review → 409 ---
@@ -124,7 +124,7 @@ public class ReviewService {
     @Transactional
     public ReviewResponse updateStatus(String reviewId, ReviewStatus newStatus) {
         Review review = reviewRepository.findById(reviewId)
-                .orElseThrow(() -> new EntityNotFoundException("Review not found: " + reviewId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy đánh giá: " + reviewId));
 
         ReviewStatus oldStatus = review.getStatus();
         review.setStatus(newStatus);
@@ -153,7 +153,7 @@ public class ReviewService {
     public ReviewResponse update(String userId, boolean isAdmin, String reviewId,
                                  Integer rating, String comment) {
         Review review = reviewRepository.findById(reviewId)
-                .orElseThrow(() -> new EntityNotFoundException("Review not found: " + reviewId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy đánh giá: " + reviewId));
 
         if (!isAdmin && !review.getUserId().equals(userId)) {
             throw new OrderOwnershipException(); // 403 — "not your review"
@@ -179,7 +179,7 @@ public class ReviewService {
     @Transactional
     public void delete(String userId, boolean isAdmin, String reviewId) {
         Review review = reviewRepository.findById(reviewId)
-                .orElseThrow(() -> new EntityNotFoundException("Review not found: " + reviewId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy đánh giá: " + reviewId));
 
         if (!isAdmin && !review.getUserId().equals(userId)) {
             throw new OrderOwnershipException(); // 403
@@ -243,7 +243,7 @@ public class ReviewService {
 
     public ReviewResponse getById(String reviewId) {
         Review review = reviewRepository.findById(reviewId)
-                .orElseThrow(() -> new EntityNotFoundException("Review not found: " + reviewId));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy đánh giá: " + reviewId));
         return toResponse(review);
     }
 

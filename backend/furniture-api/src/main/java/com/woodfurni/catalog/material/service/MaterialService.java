@@ -25,7 +25,7 @@ public class MaterialService {
 
     public MaterialResponse getById(String id) {
         Material material = materialRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Material not found with id: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy chất liệu với mã: " + id));
         return toResponse(material);
     }
 
@@ -37,10 +37,10 @@ public class MaterialService {
 
     public MaterialResponse create(MaterialRequest request) {
         if (materialRepository.existsByName(request.getName())) {
-            throw new IllegalArgumentException("Material name already exists: " + request.getName());
+            throw new IllegalArgumentException("Tên chất liệu đã tồn tại: " + request.getName());
         }
         if (materialRepository.existsByCode(request.getCode().toUpperCase())) {
-            throw new IllegalArgumentException("Material code already exists: " + request.getCode());
+            throw new IllegalArgumentException("Mã chất liệu đã tồn tại: " + request.getCode());
         }
 
         Material material = Material.builder()
@@ -55,18 +55,18 @@ public class MaterialService {
 
     public MaterialResponse update(String id, MaterialRequest request) {
         Material material = materialRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Material not found with id: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy chất liệu với mã: " + id));
 
         if (request.getName() != null && !request.getName().equals(material.getName())) {
             if (materialRepository.existsByName(request.getName())) {
-                throw new IllegalArgumentException("Material name already exists: " + request.getName());
+                throw new IllegalArgumentException("Tên chất liệu đã tồn tại: " + request.getName());
             }
             material.setName(request.getName());
         }
 
         if (request.getCode() != null && !request.getCode().equalsIgnoreCase(material.getCode())) {
             if (materialRepository.existsByCode(request.getCode().toUpperCase())) {
-                throw new IllegalArgumentException("Material code already exists: " + request.getCode());
+                throw new IllegalArgumentException("Mã chất liệu đã tồn tại: " + request.getCode());
             }
             material.setCode(request.getCode().toUpperCase());
         }
@@ -81,7 +81,7 @@ public class MaterialService {
 
     public void delete(String id) {
         if (!materialRepository.existsById(id)) {
-            throw new EntityNotFoundException("Material not found with id: " + id);
+            throw new EntityNotFoundException("Không tìm thấy chất liệu với mã: " + id);
         }
         materialRepository.deleteById(id);
     }

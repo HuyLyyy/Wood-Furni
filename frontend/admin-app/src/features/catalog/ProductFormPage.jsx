@@ -230,7 +230,7 @@ export default function ProductFormPage() {
                         <FormField label="SKU" required htmlFor="sku" error={errors.sku}>
                             <input id="sku" value={form.sku} onChange={setField('sku')} placeholder="VD: WFN-TBL-001" />
                         </FormField>
-                        <FormField label="Slug (URL)" htmlFor="slug" hint="Để trống = tự sinh từ tên" error={errors.slug}>
+                        <FormField label="Đường dẫn (URL)" htmlFor="slug" hint="Để trống = tự sinh từ tên" error={errors.slug}>
                             <input id="slug" value={form.slug} onChange={setField('slug')} placeholder="ban-go-soi" />
                         </FormField>
                     </div>
