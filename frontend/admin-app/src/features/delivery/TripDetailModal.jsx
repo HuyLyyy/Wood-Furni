@@ -65,7 +65,7 @@ export default function TripDetailModal({ tripId, onClose, onChange }) {
     const [error, setError] = useState(null);
     const [busyAction, setBusyAction] = useState(false);
     const [activeOrder, setActiveOrder] = useState(null); // đơn đang mở form
-    const [actionType, setActionType] = useState(null);   // 'deliver' | 'unreachable' | 'reschedule' | 'fail'
+    const [actionType, setActionType] = useState(null);   // 'deliver' | 'reschedule' | 'fail'
     const [form, setForm] = useState({});
     const [rescheduleModalOpen, setRescheduleModalOpen] = useState(false);
 
@@ -113,8 +113,6 @@ export default function TripDetailModal({ tripId, onClose, onChange }) {
             });
         } else if (type === 'fail') {
             setForm({ reason: 'INACCESSIBLE', customReason: '', note: '' });
-        } else if (type === 'unreachable') {
-            setForm({ note: '', proofPhotoUrl: '' });
         } else if (type === 'deliver') {
             setForm({ codCollected: true, receiverName: '', note: '', proofPhotoUrl: '' });
         }
@@ -140,12 +138,6 @@ export default function TripDetailModal({ tripId, onClose, onChange }) {
                     proofPhotoUrl: form.proofPhotoUrl || null,
                 });
                 toast.success(`Đã giao đơn ${activeOrder.orderNumber}.`);
-            } else if (actionType === 'unreachable') {
-                result = await deliveryApi.markOrderUnreachable(tripId, activeOrder.orderId, {
-                    note: form.note || null,
-                    proofPhotoUrl: form.proofPhotoUrl || null,
-                });
-                toast.success('Đã đánh dấu không liên lạc được.');
             } else if (actionType === 'reschedule') {
                 if (form.reason === 'OTHER' && !form.customReason?.trim()) {
                     toast.error('Vui lòng nhập mô tả cụ thể.');
@@ -306,7 +298,7 @@ export default function TripDetailModal({ tripId, onClose, onChange }) {
                                             </td>
                                             {isActive && (
                                                 <td>
-                                                    {o.deliveryState === 'PENDING' || o.deliveryState === 'UNREACHABLE' ? (
+                                                    {o.deliveryState === 'PENDING' ? (
                                                         <div className="row-actions" style={{ flexWrap: 'wrap' }}>
                                                             <button
                                                                 className="btn-row btn-row--success"
@@ -318,11 +310,6 @@ export default function TripDetailModal({ tripId, onClose, onChange }) {
                                                                 disabled={busyAction}
                                                                 onClick={() => openOrderAction(o, 'reschedule')}
                                                             >Hoãn giao</button>
-                                                            <button
-                                                                className="btn-row btn-row--secondary"
-                                                                disabled={busyAction}
-                                                                onClick={() => openOrderAction(o, 'unreachable')}
-                                                            >Không liên lạc</button>
                                                             <button
                                                                 className="btn-row btn-row--danger"
                                                                 disabled={busyAction}
@@ -352,7 +339,6 @@ export default function TripDetailModal({ tripId, onClose, onChange }) {
                         <div className="modal-card modal-card--inner" onClick={(e) => e.stopPropagation()}>
                             <h3 style={{ marginTop: 0 }}>
                                 {actionType === 'deliver' && `Giao thành công ${activeOrder.orderNumber}`}
-                                {actionType === 'unreachable' && `Không liên lạc được — ${activeOrder.orderNumber}`}
                                 {actionType === 'reschedule' && `Hoãn giao đơn ${activeOrder.orderNumber}`}
                                 {actionType === 'fail' && `Giao thất bại — ${activeOrder.orderNumber}`}
                             </h3>
@@ -377,20 +363,6 @@ export default function TripDetailModal({ tripId, onClose, onChange }) {
                                                   onChange={(e) => setForm({ ...form, note: e.target.value })}
                                                   style={{ width: '100%', padding: 8, marginTop: 4 }} />
                                     </label>
-                                </>
-                            )}
-
-                            {actionType === 'unreachable' && (
-                                <>
-                                    <label className="modal-label">Ghi chú (VD: đã gọi 3 lần không nghe)
-                                        <textarea rows={3} value={form.note || ''}
-                                                  onChange={(e) => setForm({ ...form, note: e.target.value })}
-                                                  style={{ width: '100%', padding: 8, marginTop: 4 }} />
-                                    </label>
-                                    <p style={{ fontSize: 12, color: '#64748b' }}>
-                                        Đơn sẽ được đánh dấu tạm thời. Bạn có thể tiếp tục gọi lại hoặc đánh dấu
-                                        <strong> Hoãn giao</strong> / <strong>Thất bại</strong> sau.
-                                    </p>
                                 </>
                             )}
 
