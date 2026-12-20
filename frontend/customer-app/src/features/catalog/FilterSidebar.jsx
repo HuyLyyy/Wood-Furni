@@ -70,7 +70,7 @@ export default function FilterSidebar({
                 value={filters.environment || ''}
                 onChange={handle('environment')}
                 placeholder="Tất cả"
-                options={ENVIRONMENTS}
+                options={ENVIRONMENTS.filter((e) => e.value !== 'BOTH')}
             />
 
             <Select

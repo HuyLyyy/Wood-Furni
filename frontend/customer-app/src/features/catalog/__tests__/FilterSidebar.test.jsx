@@ -70,6 +70,15 @@ describe('FilterSidebar', () => {
         expect(onChange).toHaveBeenCalledWith({ environment: 'INDOOR' });
     });
 
+    it('TC-FE-FILTER-01b2: select Môi trường không có tuỳ chọn "Cả hai"', () => {
+        renderSidebar({});
+        const select = document.getElementById('flt-environment');
+        expect(Array.from(select.options).map((o) => o.textContent)).toEqual(
+            expect.not.arrayContaining(['Cả hai'])
+        );
+        expect(Array.from(select.options).map((o) => o.value)).not.toContain('BOTH');
+    });
+
     it('TC-FE-FILTER-01c: chọn room LIVING_ROOM → onChange({ room: "LIVING_ROOM" })', async () => {
         const user = userEvent.setup();
         const { onChange } = renderSidebar({});
