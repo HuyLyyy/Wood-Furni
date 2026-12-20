@@ -190,16 +190,6 @@ export default function RegisterPage() {
                         autoComplete="new-password"
                     />
 
-                    <Button
-                        type="submit"
-                        variant="primary"
-                        size="lg"
-                        fullWidth
-                        loading={submitting}
-                    >
-                        {submitting ? 'Đang gửi mã...' : 'Gửi mã xác nhận'}
-                    </Button>
-
                     {/* Đồng ý chính sách bảo mật — bắt buộc trước khi đăng ký */}
                     <label
                         className={`policy-agree${agreeError ? ' policy-agree--error' : ''}`}
@@ -227,6 +217,17 @@ export default function RegisterPage() {
                             {agreeError && <p className="policy-agree__error">{agreeError}</p>}
                         </span>
                     </label>
+
+                    <Button
+                        type="submit"
+                        variant="primary"
+                        size="lg"
+                        fullWidth
+                        loading={submitting}
+                        disabled={!agreePolicy}
+                    >
+                        {submitting ? 'Đang gửi mã...' : 'Gửi mã xác nhận'}
+                    </Button>
                 </form>
 
                 <p className="auth-footer">
