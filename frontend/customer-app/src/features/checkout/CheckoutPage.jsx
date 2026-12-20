@@ -82,7 +82,8 @@ export default function CheckoutPage() {
     const [customerNote, setCustomerNote] = useState('');
 
     // ── đồng ý chính sách (bắt buộc trước khi đặt hàng) ───────────────────────
-    const [agreePolicy, setAgreePolicy] = useState(false);
+    // Mặc định đã tick: khách chỉ cần bấm Đặt hàng, không phải tick lại ô đồng ý.
+    const [agreePolicy, setAgreePolicy] = useState(true);
     const [agreeError, setAgreeError] = useState(null);
 
     // ── submit ───────────────────────────────────────────────────────────────
