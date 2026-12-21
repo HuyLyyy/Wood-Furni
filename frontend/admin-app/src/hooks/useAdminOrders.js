@@ -6,7 +6,7 @@ import { toIsoBusinessDay } from '../utils/format.js';
 /**
  * useAdminOrders — drives the admin OrderListPage.
  *
- * URL-synced filters: orderNumber, status, customerId, createdFrom, createdTo, page.
+ * URL-synced filters: orderNumber, status, customerName, createdFrom, createdTo, page.
  *
  * Date inputs on the FE are `<input type="date">` (yyyy-MM-dd). Each bound
  * is treated as a full calendar day in BUSINESS_TIMEZONE (Asia/Ho_Chi_Minh):
@@ -151,7 +151,7 @@ export default function useAdminOrders({ pageSize = 20 } = {}) {
 function buildOrderParams(filters) {
     const params = {
         status: filters.status || undefined,
-        customerId: filters.customerId || undefined,
+        customerName: filters.customerName || undefined,
         orderNumber: filters.orderNumber || undefined,
         page: filters.page,
         size: filters.size,
@@ -183,7 +183,7 @@ function readFilters(params, defaultSize) {
     };
     return {
         status: get('status'),
-        customerId: get('customerId'),
+        customerName: get('customerName'),
         orderNumber: get('orderNumber'),
         createdFrom: get('createdFrom'),
         createdTo: get('createdTo'),

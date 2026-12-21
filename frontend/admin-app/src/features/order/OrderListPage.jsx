@@ -20,7 +20,7 @@ import './OrderListPage.css';
  *   - status       (PENDING|CONFIRMED|PROCESSING|SHIPPING|DELIVERED|
  *                   RESCHEDULED|CANCELLED|RETURNED)
  *                  RETURNED = đơn giao thất bại
- *   - customerId   (ObjectId or email — matches backend as-is)
+ *   - customerName (full name — exact match against user.fullName)
  *   - from / to    (yyyy-MM-dd — FE pads to start/end of day)
  *   - page
  *
@@ -49,7 +49,7 @@ export default function OrderListPage() {
             key: 'customer', header: 'Khách hàng',
             render: (o) => (
                 <div className="order-row__customer">
-                    <span>#{o.customerId?.slice(-6) || '—'}</span>
+                    <span>{o.customerName || o.shippingAddress?.label || '—'}</span>
                     <small>{formatDateTime(o.createdAt)}</small>
                 </div>
             ),
@@ -118,13 +118,13 @@ export default function OrderListPage() {
                         ))}
                     </select>
                 </FormField>
-                <FormField label="Mã khách hàng (ID)" htmlFor="filter-customer">
+                <FormField label="Tên khách hàng" htmlFor="filter-customer">
                     <input
                         id="filter-customer"
                         type="text"
-                        value={filters.customerId || ''}
-                        onChange={(e) => setFilters({ customerId: e.target.value })}
-                        placeholder="ID đầy đủ…"
+                        value={filters.customerName || ''}
+                        onChange={(e) => setFilters({ customerName: e.target.value })}
+                        placeholder="Nhập đúng tên khách hàng…"
                     />
                 </FormField>
 

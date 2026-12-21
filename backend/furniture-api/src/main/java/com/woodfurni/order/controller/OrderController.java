@@ -65,6 +65,7 @@ public class OrderController {
             @AuthenticationPrincipal UserDetails userDetails,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String customerId,
+            @RequestParam(required = false) String customerName,
             @RequestParam(required = false) String orderNumber,
             @RequestParam(required = false) Instant createdFrom,
             @RequestParam(required = false) Instant createdTo,
@@ -78,7 +79,7 @@ public class OrderController {
                     return "ROLE_ADMIN".equals(auth) || "ROLE_SALES".equals(auth) || "ROLE_WAREHOUSE".equals(auth);
                 });
 
-        Page<OrderResponse> result = orderService.getOrders(userId, isStaff, status, customerId, orderNumber, createdFrom, createdTo, page, size);
+        Page<OrderResponse> result = orderService.getOrders(userId, isStaff, status, customerId, customerName, orderNumber, createdFrom, createdTo, page, size);
 
         PageResponse<OrderResponse> pageResponse = PageResponse.<OrderResponse>builder()
                 .items(result.getContent())

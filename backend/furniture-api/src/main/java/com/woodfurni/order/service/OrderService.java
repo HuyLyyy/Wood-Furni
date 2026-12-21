@@ -393,11 +393,11 @@ public class OrderService {
      *     e.g., "ORD-001, ORD-002" or "ORD-001 ORD-002"
      */
     public Page<OrderResponse> getOrders(String userId, boolean isStaff, String status,
-                                        String customerId, String orderNumber,
+                                        String customerId, String customerName, String orderNumber,
                                         Instant createdFrom, Instant createdTo,
                                         int page, int size) {
-        log.info("getOrders called - userId: {}, isStaff: {}, status: {}, customerId: {}, orderNumber: {}, createdFrom: {}, createdTo: {}",
-                userId, isStaff, status, customerId, orderNumber, createdFrom, createdTo);
+        log.info("getOrders called - userId: {}, isStaff: {}, status: {}, customerId: {}, customerName: {}, orderNumber: {}, createdFrom: {}, createdTo: {}",
+                userId, isStaff, status, customerId, customerName, orderNumber, createdFrom, createdTo);
 
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
 
@@ -486,32 +486,30 @@ public class OrderService {
         if (status != null && !status.isBlank()) {
             log.info("Searching by status: {}", status);
             OrderStatus orderStatus = OrderStatus.valueOf(status.toUpperCase());
-            if (customerId != null && !customerId.isBlank()) {
-                log.info("Searching by customerId AND status");
-                Page<Order> pageResult = orderRepository.findByCustomerIdAndStatus(customerId, orderStatus, pageable);
-                if (createdFrom == null && createdTo == null) {
-                    return pageResult.map(order -> toResponse(order, null, null));
-                }
-                List<OrderResponse> filtered = pageResult.getContent().stream()
-                        .filter(o -> isInDateRange(o.getCreatedAt(), createdFrom, createdTo))
-                        .map(order -> toResponse(order, null, null))
-                        .collect(Collectors.toList());
-                return new PageImpl<>(filtered, pageable, filtered.size());
-            }
-            log.info("Searching by status only");
-            Page<Order> pageResult = orderRepository.findByStatus(orderStatus, pageable);
-            if (createdFrom == null && createdTo == null) {
-                return pageResult.map(order -> toResponse(order, null, null));
-            }
-            List<OrderResponse> filtered = pageResult.getContent().stream()
-                    .filter(o -> isInDateRange(o.getCreatedAt(), createdFrom, createdTo))
-                    .map(order -> toResponse(order, null, null))
+            Set<String> customerIdsByName = resolveCustomerIdsByName(customerName);
+            List<Order> matchedOrders = orderRepository.findAll().stream()
+                    .filter(o -> o.getStatus() == orderStatus)
+                    .filter(o -> customerIdsByName == null
+                            || (o.getCustomerId() != null && customerIdsByName.contains(o.getCustomerId())))
                     .collect(Collectors.toList());
-            return new PageImpl<>(filtered, pageable, filtered.size());
+            List<Order> dateFiltered = filterByDate(matchedOrders, createdFrom, createdTo);
+            return pagedResponses(dateFiltered, pageable);
+        }
+
+        if (customerName != null && !customerName.isBlank()) {
+            log.info("Searching by customerName: {}", customerName);
+            Set<String> customerIds = resolveCustomerIdsByName(customerName);
+            List<Order> matchedOrders = customerIds == null
+                    ? Collections.emptyList()
+                    : orderRepository.findAll().stream()
+                            .filter(o -> o.getCustomerId() != null && customerIds.contains(o.getCustomerId()))
+                            .collect(Collectors.toList());
+            return pagedResponses(filterByDate(matchedOrders, createdFrom, createdTo), pageable);
         }
 
         if (customerId != null && !customerId.isBlank()) {
-            log.info("Searching by customerId: {}", customerId);
+            // Backward compatibility: legacy ?customerId= searches by ID/code/suffix.
+            log.info("Searching by customerId (legacy): {}", customerId);
 
             String searchValue = customerId.trim().toLowerCase();
             String resolvedCustomerId = null;
@@ -535,29 +533,17 @@ public class OrderService {
                         .collect(Collectors.toList());
                     if (!suffixMatches.isEmpty()) {
                         log.info("Found {} orders by suffix match on customerId (after date filter)", suffixMatches.size());
-                        int start = (int) pageable.getOffset();
-                        int end = Math.min(start + pageable.getPageSize(), suffixMatches.size());
-                        List<Order> pagedOrders = start < suffixMatches.size()
-                            ? suffixMatches.subList(start, end)
-                            : Collections.emptyList();
-                        List<OrderResponse> pagedResponses = pagedOrders.stream()
-                            .map(order -> toResponse(order, null, null))
-                            .collect(Collectors.toList());
-                        return new PageImpl<>(pagedResponses, pageable, suffixMatches.size());
+                        return pagedResponses(suffixMatches, pageable);
                     }
                 }
             }
 
             if (resolvedCustomerId != null) {
-                Page<Order> pageResult = orderRepository.findByCustomerId(resolvedCustomerId, pageable);
-                if (createdFrom == null && createdTo == null) {
-                    return pageResult.map(order -> toResponse(order, null, null));
-                }
-                List<OrderResponse> filtered = pageResult.getContent().stream()
-                        .filter(o -> isInDateRange(o.getCreatedAt(), createdFrom, createdTo))
-                        .map(order -> toResponse(order, null, null))
+                final String finalCustomerId = resolvedCustomerId;
+                List<Order> matched = orderRepository.findAll().stream()
+                        .filter(o -> finalCustomerId.equals(o.getCustomerId()))
                         .collect(Collectors.toList());
-                return new PageImpl<>(filtered, pageable, filtered.size());
+                return pagedResponses(filterByDate(matched, createdFrom, createdTo), pageable);
             }
 
             log.warn("No match found for customerId: {}", customerId);
@@ -1576,6 +1562,36 @@ public class OrderService {
             log.debug("Failed to resolve customerName for {}: {}", customerId, ex.getMessage());
             return null;
         }
+    }
+
+    /**
+     * Resolve all user IDs whose fullName matches the given name EXACTLY
+     * (case-insensitive, whitespace trimmed). Returns null when no name was
+     * supplied, and an empty set when no user matches. Exact match keeps the
+     * admin "tìm đúng" requirement — no accidental partial hits on IDs/codes.
+     */
+    private Set<String> resolveCustomerIdsByName(String customerName) {
+        if (customerName == null || customerName.isBlank()) return null;
+        String target = customerName.trim().toLowerCase();
+        return userRepository.findAll().stream()
+                .filter(u -> u.getFullName() != null)
+                .filter(u -> target.equals(u.getFullName().trim().toLowerCase()))
+                .map(User::getId)
+                .filter(id -> id != null && !id.isBlank())
+                .collect(Collectors.toCollection(HashSet::new));
+    }
+
+    /** Build a correctly paged Page<OrderResponse> from an in-memory order list. */
+    private Page<OrderResponse> pagedResponses(List<Order> orders, Pageable pageable) {
+        int total = orders.size();
+        int start = (int) pageable.getOffset();
+        int end = Math.min(start + pageable.getPageSize(), total);
+        List<OrderResponse> responses = (start < end
+                ? orders.subList(start, end)
+                : Collections.<Order>emptyList()).stream()
+                .map(order -> toResponse(order, null, null))
+                .collect(Collectors.toList());
+        return new PageImpl<>(responses, pageable, total);
     }
 
     private record ReservedItem(String productId, int quantity) {}
