@@ -1,91 +1,84 @@
-# WOODFURNI — E-Commerce Platform for Wooden Furniture
+# WOODFURNI — Nền tảng TMĐT đồ gỗ nội thất
 
-> **WOODFURNI** là hệ thống thương mại điện tử kinh doanh đồ gỗ nội thất trong nhà & ngoài trời, phát triển bởi *Mộc Việt Furniture* — đồ án tốt nghiệp (KLTN) chuyên ngành Công nghệ Thông tin.
+> **WOODFURNI** là hệ thống thương mại điện tử kinh doanh đồ gỗ nội thất **trong nhà & ngoài trời**, phát triển bởi *Mộc Việt Furniture* — đồ án tốt nghiệp (KLTN) chuyên ngành Công nghệ Thông tin.
+>
+> **Trạng thái:** hoàn thiện · commit cuối `f1c391e` (21/12/2026) · 208 commit · modify theo mô hình **Modular Monolith**.
 
 ---
 
-## Table of Contents
+## Mục lục
 
 1. [Tổng quan](#1-tổng-quan)
-2. [Tech Stack](#2-tech-stack)
+2. [Công nghệ sử dụng](#2-công-nghệ-sử-dụng)
 3. [Cấu trúc thư mục](#3-cấu-trúc-thư-mục)
 4. [Cách chạy](#4-cách-chạy)
-   - [4.1. Quick Start với Docker Compose](#41-quick-start-với-docker-compose-khuyến-nghị)
-   - [4.2. Local Development (không Docker)](#42-local-development-không-docker)
-5. [Dữ liệu mẫu & Tài khoản Demo](#5-dữ-liệu-mẫu--tài-khoản-demo)
-6. [API Documentation](#6-api-documentation)
+5. [Dữ liệu mẫu & tài khoản demo](#5-dữ-liệu-mẫu--tài-khoản-demo)
+6. [API & tài liệu](#6-api--tài-liệu)
 7. [Biến môi trường](#7-biến-môi-trường)
-8. [RBAC — Phân quyền](#8-rbac--phân-quyền)
-9. [10 Phân hệ nghiệp vụ](#9-10-phân-hệ-nghiệp-vụ)
-10. [Development Phases](#10-development-phases)
-11. [License & Contact](#11-license--contact)
+8. [Phân quyền (RBAC)](#8-phân-quyền-rbac)
+9. [Phân hệ nghiệp vụ](#9-phân-hệ-nghiệp-vụ)
+10. [Test](#10-test)
+11. [Triển khai (Render / Vercel)](#11-triển-khai-render--vercel)
+12. [Tài liệu đồ án](#12-tài-liệu-đồ-án)
 
 ---
 
 ## 1. Tổng quan
 
-**WOODFURNI** giả lập một doanh nghiệp kinh doanh đồ gỗ nội thất với 3 ưu điểm nổi bật:
+Hệ thống mô phỏng một doanh nghiệp tự sản xuất & tự bán đồ gỗ, với 4 điểm nhấn nghiệp vụ:
 
-1. **Product Recommendation** — gợi ý sản phẩm theo `categoryId + woodType + environment + priceRange`
-2. **Realtime Order Notification** — WebSocket thông báo trạng thái đơn hàng & đơn mới cho admin
-3. **Smart Inventory Warning** — cảnh báo tồn kho thấp và reservation atomic tránh oversell
+| Tính năng | Mô tả |
+|---|---|
+| **Quản lý tồn kho 3 lượng** | Tồn thực tế − tồn đã giữ = tồn khả dụng; `reserve / release / commit` nguyên tử, chống bán vượt tồn |
+| **Chứng từ kho** | 8 mẫu phiếu in Excel (nhập kho, xuất kho, hư hỏng, mất mát, trả lại, chênh lệch kiểm kê, thanh lý, mua tại cửa hàng) + bắt buộc file minh chứng (GridFS) khi điều chỉnh tồn |
+| **Điều phối chuyến xe** | Gom đơn theo 3 loại xe (van nhỏ / tải nhẹ / tải trung), kiểm capacity 3 chiều, chọn tài xế + tối đa 2 lắp ráp, luồng giao lại / hoãn giao / giao thất bại |
+| **Báo cáo & in chứng từ** | Dashboard doanh thu theo tháng/ngày (múi giờ VN), tỷ trọng trong nhà–ngoài trời, top sản phẩm; phiếu giao hàng & biên nhận thu tiền A4 |
 
-### Kiến trúc (Modular Monolith)
+### Kiến trúc
 
 ```
-┌──────────────┐
-│   ReactJS    │  Customer SPA + Admin Portal (2 app)
-│  Frontend    │
-└──────┬───────┘
-       │ HTTPS / JSON
-       ▼
-┌──────────────▼─────────┐
-│  Node.js Gateway        │  Express + Socket.IO
-│  (Auth passthrough,     │  - JWT verify (REST + WS)
-│   rate-limit, WS)       │  - Realtime rooms (admins, warehouse)
-└──────┬─────────────────┘
-       │
-       ▼
-┌──────────────┐
-│  Spring Boot │  10 modules: auth · catalog · inventory · cart · order ·
-│  (Modular    │  payment · promotion · review · reporting
-│   Monolith)  │
-└──────┬───────┘
-       │
-       ▼
-┌──────────────┐
-│   MongoDB    │  12 collections (xem §9)
-└──────────────┘
+┌─────────────────────┐        ┌────────────────────────┐
+│  Customer SPA       │        │      Admin SPA         │   React 18 + Vite
+│  (localhost:8082)   │        │   (localhost:8083)     │
+└──────────┬──────────┘        └───────────┬────────────┘
+           │  /api/v1, /socket.io (nginx proxy)
+           ▼
+┌────────────────────────────────────────────────────────┐
+│  Node.js Gateway  (localhost:3001 / container :3000)   │
+│  Express · JWT verify · Socket.IO /realtime · proxy     │
+└──────────┬─────────────────────────────────────────────┘
+           │  REST (internal)
+           ▼
+┌────────────────────────────────────────────────────────┐
+│  Spring Boot 3.2 · Java 17  (localhost:8080/api/v1)    │
+│  18 feature modules · Spring Security + JWT             │
+└──────────┬─────────────────────────────────────────────┘
+           ▼
+┌────────────────────────────────────────────────────────┐
+│  MongoDB 7  (localhost:27017, db: woodfurni)           │
+│  13 collections + GridFS bucket `fs` (file minh chứng) │
+└────────────────────────────────────────────────────────┘
 ```
+
+**Nguyên tắc thiết kế:** module backend tổ chức theo **feature package** (`auth/`, `catalog/`, `delivery/`…) chứ không gộp theo layer toàn cục. Browser chỉ trust **1 origin** — mọi REST/WS đều đi qua gateway; Swagger & internal endpoints là ngoại lệ gọi thẳng backend.
 
 ---
 
-## 2. Tech Stack
+## 2. Công nghệ sử dụng
 
-| Công nghệ | Vai trò |
+| Công nghệ | Phiên bản / Vai trò |
 |---|---|
-| **ReactJS (Vite)** | Customer Website + Admin Portal — 2 SPA riêng |
-| **Node.js + Express** | API Gateway, WebSocket (Socket.IO), Notification |
-| **Spring Boot 3.x** | Toàn bộ business logic (Layered: Controller → Service → Repository) |
-| **Spring Security + JWT** | Authentication / Authorization (RBAC) |
-| **Spring Data MongoDB** | Data access layer |
-| **MongoDB 7** | CSDL chính (document-based, 12 collections) |
-| **Socket.IO** | Realtime notification (order status, low-stock, new order) |
-| **Docker Compose** | Đóng gói & chạy toàn bộ stack |
-| **Swagger / OpenAPI** | API documentation (auto-gen từ Spring) |
-| **JUnit 5 + Mockito** | Backend unit/integration test |
-| **Maven** | Backend build & dependency |
-| **Vite** | Frontend build, dev server |
-
-### Roles (RBAC)
-
-| Role | Quyền chính |
-|---|---|
-| `CUSTOMER` | Browse, cart, checkout, review, theo dõi đơn của mình |
-| `SALES` | Xem / xử lý / cập nhật trạng thái đơn hàng |
-| `WAREHOUSE` | Quản lý tồn kho, điều chỉnh stock |
-| `CONTENT` | Quản lý sản phẩm / danh mục / vật liệu |
-| `ADMIN` | Toàn quyền + Admin Dashboard |
+| **Java 17 + Spring Boot 3.2** | Backend modular monolith, Controller → Service → Repository |
+| **Spring Security 6 + JWT (jjwt 0.12.5)** | RBAC với `@PreAuthorize`, access/refresh token |
+| **Spring Data MongoDB** | Truy vấn, aggregation pipeline (`$lookup`, `$facet`, raw `Document`) |
+| **MongoDB 7** | CSDL chính; GridFS lưu file minh chứng Excel |
+| **Apache POI** | Sinh 8 mẫu phiếu Excel on-demand |
+| **Node.js + Express + Socket.IO** | Gateway: proxy REST, JWT verify, realtime rooms |
+| **React 18 + Vite** | 2 SPA độc lập (customer / admin), React Router, Recharts |
+| **Vitest + Testing Library + MSW** | Test frontend |
+| **JUnit 5 + Mockito + Flapdoodle** | Test backend (unit + integration) |
+| **Docker Compose** | 6 service: mongo, mongo-express(debug), backend, gateway, 2 SPA |
+| **Render + Vercel** | Deploy production: `render.yaml` + 2 `vercel.json` |
 
 ---
 
@@ -93,391 +86,288 @@
 
 ```
 woodfurni/
+├── backend/furniture-api/           # Spring Boot — 18 feature modules
+│   └── src/main/java/com/woodfurni/
+│       ├── auth/                    # User, OTP, profile, password reset
+│       ├── security/                # JwtProvider, JwtAuthenticationFilter
+│       ├── catalog/                 # product · category · material
+│       ├── cart/ order/ payment/    # Giỏ hàng, đơn hàng, thanh toán mô phỏng
+│       ├── promotion/ review/       # Mã khuyến mãi, đánh giá
+│       ├── inventory/               # 3 lượng tồn, lịch sử, minh chứng GridFS, phiếu in
+│       ├── delivery/                # Chuyến xe, reschedule, giao thất bại
+│       ├── shipping/                # Khu vực & phí ship TP.HCM
+│       ├── reporting/               # Dashboard & aggregation pipeline
+│       ├── customeradmin/           # Quản lý khách hàng, tổng chi
+│       ├── notification/ storage/ common/ config/ user/
+│       └── resources/application.yml
 ├── frontend/
-│   ├── customer-app/                # React — Customer Website (Vite)
-│   └── admin-app/                   # React — Admin Portal (Vite)
-│
-├── gateway/
-│   └── node-gateway/                # Node.js (Express + Socket.IO)
-│
-├── backend/
-│   └── furniture-api/               # Spring Boot Modular Monolith
-│       ├── src/main/java/com/woodfurni/
-│       │   ├── config/              # MongoConfig, SecurityConfig, SwaggerConfig, CorsConfig
-│       │   ├── common/              # ApiResponse, PageResponse, GlobalExceptionHandler
-│       │   ├── auth/                # module M01
-│       │   ├── catalog/             # product (M02) · category + material (M03)
-│       │   ├── inventory/           # module M07
-│       │   ├── cart/                # module M05
-│       │   ├── order/               # module M06
-│       │   ├── payment/             # sandbox payment
-│       │   ├── promotion/           # module M08
-│       │   ├── review/              # module M09
-│       │   ├── reporting/           # module M10 (Admin Dashboard)
-│       │   ├── security/            # JwtFilter, JwtProvider, UserDetailsServiceImpl
-│       │   └── FurnitureApiApplication.java
-│       ├── src/main/resources/application.yml
-│       └── pom.xml
-│
+│   ├── customer-app/src/features/   # auth, catalog, cart, checkout, order, review, profile
+│   └── admin-app/src/features/      # dashboard, order, warehouse, inventory, printslips,
+│                                    # delivery, catalog, customer, promotion, report, review
+├── gateway/node-gateway/src/        # app.js, middleware/, routes/, socket/
 ├── database/
-│   ├── sample-data/                 # ★ Seed scripts (mongosh + Node.js)
-│   │   ├── seed.js                  # mongosh — chạy với `mongosh < seed.js`
-│   │   ├── seed.node.js             # Node.js alternative — chạy với `npm install && node seed.node.js`
-│   │   ├── package.json
-│   │   └── README.md
-│   ├── indexes/                     # MongoDB index scripts (auto-create qua mongo-entrypoint.sh)
+│   ├── sample-data/                 # seed.js (mongosh) + seed.node.js
+│   ├── indexes/                     # products.indexes.js (auto-apply lần đầu)
 │   └── backup/
-│
 ├── docker/
-│   ├── docker-compose.yml           # Full stack: mongo + backend + gateway + 2 SPA
-│   ├── compose.ps1                  # Windows wrapper (tắt BuildKit/Bake)
-│   ├── *.Dockerfile                 # backend / gateway / customer-app / admin-app
-│   ├── nginx-frontend.conf          # SPA fallback + gzip + cache
-│   ├── mongo-entrypoint.sh          # Auto-apply indexes/*.js lần đầu
-│   └── .env.example
-│
-├── docs/
-│   ├── ai-specs/                    # AI Development Specs (Cursor prompts)
-│   ├── requirements/  uml/  api/  testing/  thesis/
-│
-├── postman/
-│   └── WOODFURNI.postman_collection.json   # ★ 62 endpoints, auto-set token sau login
-│
-├── README.md
-└── .gitignore
+│   ├── docker-compose.yml  compose.ps1  *.Dockerfile
+│   ├── nginx-frontend.conf           # /api/ , /socket.io/ → gateway
+│   ├── mongo-entrypoint.sh  .env.example
+├── docs/                            # ai-specs, api, diagrams, requirements, testing, thesis, uml
+├── postman/WOODFURNI.postman_collection.json
+├── render.yaml  RENDER_DEPLOY.md
+├── Dockerfile                       # Multi-stage, đặt ở root cho Render
+└── .gitignore  .dockerignore  .cursorrules
 ```
-
-> **Ghi chú thiết kế:** module trong Spring Boot tổ chức theo **feature package** (`auth/`, `catalog/`...),
-> không theo layer toàn cục — dễ maintain hơn khi hệ thống có 10 phân hệ, và là bước đệm tự nhiên
-> nếu sau này tách microservices.
 
 ---
 
 ## 4. Cách chạy
 
-### 4.1. Quick Start với Docker Compose (khuyến nghị)
-
-> Chỉ 1 câu lệnh, không cần cài Java / Maven / Node / MongoDB local. Stack chạy đầy đủ
-> trong container với volume persist data.
+### 4.1. Docker Compose (khuyến nghị)
 
 ```bash
-# 1. Clone
-git clone <repo-url>
-cd woodfurni
-
-# 2. Chuẩn bị env file (JWT_SECRET ≥ 32 ký tự)
+git clone <repo-url> && cd woodfurni
 cd docker
 cp .env.example .env
-# Generate JWT secret ngẫu nhiên:
-#   node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"
-#   → dán vào JWT_SECRET=... trong .env
-
-# 3. Build & chạy toàn bộ stack
+# Bắt buộc: đặt JWT_SECRET (≥ 32 ký tự) và GATEWAY_INTERNAL_SECRET
+# Generate: node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"
+cd ..
 docker compose up --build
 ```
 
-> **Windows + Docker Desktop** — nếu gặp lỗi `EOF`, `Can't add file ... to tar: io: read/write on closed pipe`,
-> hoặc `Bake is configured but buildkit isn't enabled`, dùng script wrapper:
-> ```powershell
-> cd docker
-> .\compose.ps1 build
-> .\compose.ps1 up -d
-> ```
-> Script này tự tắt BuildKit + Bake cho session. Xem `docker/.env.example` mục TROUBLESHOOTING.
-
-Sau khi container lên (3–5 phút cho lần build đầu):
+> **Windows / BuildKit lỗi `EOF`:** dùng wrapper `cd docker; .\compose.ps1 build; .\compose.ps1 up -d` (tự tắt BuildKit/Bake).
 
 | Service | URL | Ghi chú |
 |---|---|---|
-| **Customer SPA** | http://localhost:8082 | React app, browse + checkout |
-| **Admin SPA** | http://localhost:8083 | Login với tài khoản staff |
-| **Node Gateway** (REST + WS) | http://localhost:3000 | Single entry point từ browser |
-| **Spring Boot Backend** | http://localhost:8080/api/v1 | Internal — browser không gọi trực tiếp |
-| **Swagger UI** | http://localhost:8080/api/v1/swagger-ui.html | OpenAPI docs đầy đủ |
-| **MongoDB** | localhost:27017 | Volume `woodfurni_mongo_data` persist |
-| **Mongo Express** (debug) | http://localhost:8081 | Bật bằng profile: `docker compose --profile debug up` |
+| Customer SPA | http://localhost:8082 | React app (nginx proxy API) |
+| Admin SPA | http://localhost:8083 | Đăng nhập bằng tài khoản staff |
+| Node Gateway | http://localhost:3001 | Cổng REST + WebSocket duy nhất từ browser |
+| Spring Boot | http://localhost:8080/api/v1 | Internal; Swagger tại `/swagger-ui.html` |
+| MongoDB | localhost:27017 | Volume `mongo_data`, DB `woodfurni` |
+| Mongo Express | http://localhost:8081 | `docker compose --profile debug up` |
 
-**Kiến trúc request** — cả 2 SPA và WebSocket đều đi qua gateway vì:
-1. Gateway đã làm JWT verification chung cho cả REST + WebSocket → 1 chỗ cấu hình secret, 1 CORS whitelist
-2. Browser chỉ cần trust 1 origin (gateway) thay vì 3
-3. Tương lai dễ thêm rate limit / log aggregation tại gateway
-4. Backend có thể whitelist IP gateway thay vì mở public
-
-### 4.2. Local Development (không Docker)
+### 4.2. Chạy local không Docker
 
 ```bash
-# 1. MongoDB local
+# 1. MongoDB (hoặc mongod/local có sẵn)
 docker run -d -p 27017:27017 --name woodfurni-mongo mongo:7
 
-# 2. Backend (Spring Boot)
-cd backend/furniture-api
-mvn spring-boot:run
-# → http://localhost:8080/api/v1
+# 2. Backend
+cd backend/furniture-api && mvn spring-boot:run        # :8080/api/v1
 
-# 3. Gateway (Node.js)
-cd gateway/node-gateway
-cp .env.example .env       # JWT_SECRET giống backend
-npm install && npm run dev
-# → http://localhost:3000
+# 3. Gateway
+cd gateway/node-gateway && npm install && npm run dev   # :3000
+#   .env: JWT_SECRET & INTERNAL_SECRET phải GIỐNG backend
 
 # 4. Customer app
-cd frontend/customer-app
-npm install
-echo "VITE_API_BASE_URL=http://localhost:3000/api/v1" > .env.local
-npm run dev
-# → http://localhost:5173
+cd frontend/customer-app && npm install && npm run dev  # :5173
 
 # 5. Admin app
-cd frontend/admin-app
-npm install
-echo "VITE_API_BASE_URL=http://localhost:3000/api/v1" > .env.local
-npm run dev
-# → http://localhost:5174
+cd frontend/admin-app && npm install && npm run dev    # :5174
 ```
+
+File `.env.local` của 2 frontend:
+
+```
+VITE_API_BASE_URL=http://localhost:3000/api/v1
+VITE_SOCKET_URL=http://localhost:3000
+```
+
+> Khi chạy trong Docker, `VITE_API_BASE_URL=/api/v1` (tương đối) — nginx trong mỗi SPA proxy `/api/` và `/socket.io/` sang gateway. Vite bake env lúc build, đổi URL phải rebuild.
 
 ---
 
-## 5. Dữ liệu mẫu & Tài khoản Demo
+## 5. Dữ liệu mẫu & tài khoản demo
 
-### 5.1. Chạy seed data
-
-Script `database/sample-data/` chèn sẵn:
-- 5 categories (Living Room, Bedroom, Dining Room, Office, Garden)
-- 5 materials (Oak, Walnut, Pine, Acacia, Teak)
-- 15 products (10 SKU mẫu `IN001-IN005` + `OUT001-OUT005`, 5 SKU tự tạo `EX001-EX005`)
-- 6 users (1 ADMIN, 1 SALES, 1 WAREHOUSE, 1 CONTENT, 2 CUSTOMER)
-- 3 orders (1 DELIVERED, 1 SHIPPING, 1 PENDING — đủ test review + state machine)
-- 2 promotions (1 PERCENTAGE `WELCOME10`, 1 FIXED_AMOUNT `SUMMER2TR`)
-- 2 reviews (cho đơn DELIVERED)
-- 3 notifications (admin / warehouse / customer)
-- Inventories + indexes tương ứng
-
-**Cách 1 — mongosh:**
+Script `database/sample-data/` tạo: **5 categories · 5 materials · 15 products · 6 users · 3 orders · 3 payments · 2 promotions · 2 reviews · 3 notifications · 15 inventories** và các index tương ứng.
 
 ```bash
+# Cách 1 — mongosh
 mongosh "mongodb://localhost:27017/woodfurni" database/sample-data/seed.js
-```
 
-**Cách 2 — docker compose stack đang chạy:**
+# Cách 2 — Node.js
+cd database/sample-data && npm install && node seed.node.js
 
-```bash
+# Cách 3 — đang chạy docker compose
 docker compose exec -T mongo mongosh woodfurni < database/sample-data/seed.js
 ```
 
-**Cách 3 — Node.js (không cần mongosh):**
+> ⚠️ Script **xoá collection rồi insert lại** — không chạy trên production.
 
-```bash
-cd database/sample-data
-npm install
-MONGODB_URI="mongodb://localhost:27017/woodfurni" node seed.node.js
-```
-
-> ⚠️ **Idempotent** — script xoá toàn bộ collection nghiệp vụ trước khi insert lại. **KHÔNG chạy trên production.**
-
-### 5.2. Tài khoản demo (sau khi chạy seed)
-
-| Role | Email | Password | Phạm vi test |
+| Role | Email | Password | Dùng để test |
 |---|---|---|---|
-| `ADMIN` | `admin@woodfurni.vn` | `Admin@123` | Toàn quyền — Dashboard, CRUD tất cả |
-| `SALES` | `sales@woodfurni.vn` | `Sales@123` | Xem / đổi trạng thái đơn hàng |
-| `WAREHOUSE` | `warehouse@woodfurni.vn` | `Warehouse@123` | Inventory + low-stock |
-| `CONTENT` | `content@woodfurni.vn` | `Content@123` | Product / Category / Material / Review moderation |
-| `CUSTOMER` | `customer1@woodfurni.vn` | `Customer1@123` | Mua hàng, review (đã có 1 đơn DELIVERED) |
-| `CUSTOMER` | `customer2@woodfurni.vn` | `Customer2@123` | Đơn SHIPPING để test timeline |
+| `ADMIN` | `admin@woodfurni.vn` | `Admin@123` | Dashboard, CRUD mọi đối tượng, debug |
+| `SALES` | `sales@woodfurni.vn` | `Sales@123` | Xử lý đơn, in phiếu giao hàng |
+| `WAREHOUSE` | `warehouse@woodfurni.vn` | `Warehouse@123` | Tồn kho, phiếu in, chuyến xe |
+| `CUSTOMER` | `customer1@woodfurni.vn` | `Customer1@123` | Đã có 1 đơn DELIVERED → test review |
+| `CUSTOMER` | `customer2@woodfurni.vn` | `Customer2@123` | Đơn SHIPPING → test timeline |
 
-> Login bằng tài khoản CUSTOMER vào Admin Portal sẽ bị từ chối (FE enforce + Backend `@PreAuthorize`).
+Nhân viên `DRIVER` (3 tài xế) và `ASSEMBLER` (5 lắp ráp) được **seed tự động** bởi `DeliveryStaffInitializer` khi backend khởi động — mật khẩu mặc định mã hoá BCrypt.
 
-### 5.3. Voucher demo
-
-| Code | Type | Value | Min order | Cap |
-|---|---|---|---|---|
-| `WELCOME10` | PERCENTAGE | 10% | 5.000.000 đ | 2.000.000 đ |
-| `SUMMER2TR` | FIXED_AMOUNT | 2.000.000 đ | 20.000.000 đ | — |
+Voucher demo: `WELCOME10` (giảm 10%, tối đa 2 triệu, đơn ≥ 5 triệu) · `SUMMER2TR` (giảm 2 triệu, đơn ≥ 20 triệu).
 
 ---
 
-## 6. API Documentation
+## 6. API & tài liệu
 
-### 6.1. Swagger UI (OpenAPI auto-generated)
-
-| Stack | URL |
+| Tài nguyên | Vị trí |
 |---|---|
-| Docker compose | http://localhost:8080/api/v1/swagger-ui.html |
-| Local dev | http://localhost:8080/api/v1/swagger-ui.html |
+| Swagger UI | http://localhost:8080/api/v1/swagger-ui.html |
+| Postman collection | `postman/WOODFURNI.postman_collection.json` — 11 folder / 62 endpoint, tự set token sau login |
+| OpenAPI/spec thiết kế | `docs/ai-specs/WOODFURNI_AI_DEV_SPEC_1.md` |
+| Bản export DB local | `../Kiem tra ho so/Thu muc Database/` (13 file JSON + `export_database.js`) |
 
-### 6.2. Postman Collection
+**Base URL:** `http://localhost:3001/api/v1` (qua gateway) hoặc `http://localhost:8080/api/v1` (thẳng backend).
 
-**File:** [`postman/WOODFURNI.postman_collection.json`](postman/WOODFURNI.postman_collection.json)
+Các nhóm endpoint chính:
 
-**Cấu trúc:** 11 folder / **62 endpoints** đầy đủ theo Mục 4 của `WOODFURNI_AI_DEV_SPEC_1.md`:
+| Nhóm | Ví dụ |
+|---|---|
+| Auth | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `PUT /auth/profile`, `/auth/change-password` |
+| Catalog | `GET /products?keyword=&environment=&woodType=&minPrice=&page=`, `GET /products/{id}/related` |
+| Order | `POST /orders`, `PATCH /orders/{id}/status`, `POST /orders/{id}/cancel`, filter `from`/`to` |
+| Inventory | `GET /inventory/{productId}/history`, `POST /inventory/adjust`, upload/download evidence, `/print-slips/*` |
+| Delivery | `/delivery/trips`, `/delivery/trips/preview`, `/delivery/trips/{id}/orders/{orderId}/{deliver\|unreachable\|reschedule\|fail}`, `/delivery/reschedule-orders` |
+| Reporting | `/admin/dashboard/summary`, `/admin/dashboard/revenue-by-month`, `/admin/dashboard/top-products`, `/admin/dashboard/revenue-by-environment` |
 
-```
-00 — Health Check (1)
-01 — Auth (M01)         (9)
-02 — Categories (M03)   (6)
-03 — Materials (M03)    (6)
-04 — Products (M02/M04) (8)
-05 — Cart (M05)         (5)
-06 — Orders (M06)       (7)
-07 — Inventory (M07)    (4)
-08 — Promotions (M08)   (6)
-09 — Reviews (M09)      (5)
-10 — Admin Dashboard (M10) (5)
-```
-
-**Cách dùng:**
-
-1. **Import** file `postman/WOODFURNI.postman_collection.json` vào Postman.
-2. Tạo **Environment** mới (vd `WOODFURNI Local`) với 2 biến:
-   - `baseUrl` = `http://localhost:8080/api/v1` (gọi thẳng backend) **hoặc** `http://localhost:3000/api/v1` (qua gateway — khuyến nghị)
-   - `accessToken` — để trống, sẽ tự set
-3. Mở folder **01 — Auth**, chạy **Login — Customer** (hoặc role khác). Script Tests sẽ tự ghi `accessToken` + `refreshToken` vào environment.
-4. Mọi request khác dùng `{{baseUrl}}` + `Authorization: Bearer {{accessToken}}` — Postman tự chèn qua collection-level auth.
-
-**Sample flow test trên Postman:**
-
-```
-1. Login — Customer                  → set accessToken
-2. List Categories                   → set categoryId
-3. List Materials                    → set materialId
-4. Search Products (filter Teak outdoor 5-10tr) → xem catalog
-5. Add Item to Cart                  → cart có 1 item
-6. Coupon Validate (WELCOME10)       → preview discount
-7. Checkout                          → set orderId, cart cleared
-8. Get Order by ID                   → xem chi tiết + statusHistory
-9. (đăng nhập SALES) Update Order Status → CONFIRMED
-10. (đăng nhập SALES) Update Order Status → PROCESSING
-11. (đăng nhập WAREHOUSE) → SHIPPING
-12. (đăng nhập WAREHOUSE) → DELIVERED
-13. (quay lại CUSTOMER) Create Review → ghi nhận đánh giá
-```
+> Endpoint `_debug/*` chỉ dùng để đối chiếu số liệu khi phát triển; đã tách controller riêng và bảo vệ bằng `@PreAuthorize`.
 
 ---
 
 ## 7. Biến môi trường
 
-Tất cả biến được liệt kê đầy đủ trong `docker/.env.example`. Copy thành `docker/.env` rồi chỉnh.
+Tất cả nằm trong `docker/.env.example`. Copy thành `docker/.env` rồi chỉnh.
 
-### 7.1. Backend (Spring Boot — `application.yml`)
+### Backend (`application.yml`)
 
-| Variable | Default | Mô tả |
+| Biến | Mặc định | Mô tả |
 |---|---|---|
-| `MONGODB_URI` | `mongodb://localhost:27017/woodfurni` | MongoDB connection string |
-| `MONGODB_DATABASE` | `woodfurni` | Database name |
-| `JWT_SECRET` | (dev placeholder) | JWT signing key — **phải ≥ 32 ký tự** |
-| `JWT_ACCESS_EXPIRATION` | `3600000` (1h) | Access token TTL (ms) |
-| `JWT_REFRESH_EXPIRATION` | `604800000` (7d) | Refresh token TTL (ms) |
-| `GATEWAY_BASE_URL` | `http://localhost:3000` | URL gọi ngược về gateway (notify) |
-| `GATEWAY_INTERNAL_SECRET` | `internal-woodfurni-...` | Shared secret cho `/internal/notify/*` |
-| `SERVER_PORT` | `8080` | HTTP port |
+| `MONGODB_URI` | `mongodb://localhost:27017/woodfurni` | Connection string |
+| `MONGODB_DATABASE` | `woodfurni` | Tên DB |
+| `JWT_SECRET` | (bắt buộc) | Key ký JWT — **≥ 32 ký tự**, HS512 |
+| `JWT_ACCESS_EXPIRATION` | `3600000` | TTL access token (ms) |
+| `JWT_REFRESH_EXPIRATION` | `604800000` | TTL refresh token (ms) |
+| `GATEWAY_BASE_URL` | `http://localhost:3000` | URL gọi ngược thông báo realtime |
+| `GATEWAY_INTERNAL_SECRET` | (bắt buộc) | Shared secret `/internal/notify/*` |
+| `PORT` | `8080` | Port Render inject |
 
-### 7.2. Gateway (Node.js — `gateway/node-gateway/.env`)
+### Gateway (`gateway/node-gateway/.env`)
 
-| Variable | Default | Mô tả |
+| Biến | Mặc định | Mô tả |
 |---|---|---|
-| `PORT` | `3000` | HTTP port |
-| `JWT_SECRET` | (bắt buộc) | JWT verify key — **giống backend** |
-| `INTERNAL_SECRET` | (bắt buộc) | Shared secret cho `/internal/notify/*` — giống backend |
-| `BACKEND_BASE_URL` | `http://backend:8080` | URL backend (dùng tên service trong Docker network) |
-| `CORS_ORIGINS` | `http://localhost:5173,...` | Comma-separated whitelist |
+| `PORT` | `3000` | Port trong container (host map `3001`) |
+| `JWT_SECRET` | (bắt buộc) | **Giống backend** |
+| `INTERNAL_SECRET` | (bắt buộc) | **Giống backend** |
+| `BACKEND_BASE_URL` | `http://backend:8080` | URL nội bộ |
+| `CORS_ORIGINS` | `http://localhost:5173,...` | Whitelist, phân cách bằng dấu phẩy |
 
-### 7.3. Frontend (`.env.local`)
+### Frontend
 
-| Variable | Default | Mô tả |
+| Biến | Dev | Production (Vercel) |
 |---|---|---|
-| `VITE_API_BASE_URL` | `http://localhost:3000/api/v1` | URL gọi REST — **phải trỏ vào gateway** |
-| `VITE_SOCKET_URL` | `http://localhost:3000` | URL WebSocket — cùng host với gateway |
-
-> ⚠️ Vite bake env vào bundle lúc build. Đổi URL = phải rebuild image/app.
+| `VITE_API_BASE_URL` | `http://localhost:3000/api/v1` | `https://wood-furni.onrender.com/api/v1` |
+| `VITE_SOCKET_URL` / `VITE_WS_URL` | `http://localhost:3000` | (để trống → cùng origin) |
 
 ---
 
-## 8. RBAC — Phân quyền
+## 8. Phân quyền (RBAC)
 
-Enforce ở **backend** qua `@PreAuthorize` method security (không chỉ ẩn UI).
+Enforce ở **backend** qua `@PreAuthorize` — ẩn nút FE chỉ là bổ trợ. Có 7 role:
 
-| Module | CUSTOMER | SALES | WAREHOUSE | CONTENT | ADMIN |
-|---|:-:|:-:|:-:|:-:|:-:|
-| Auth (register / login / refresh) | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Product (GET) | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Product (POST/PUT/PATCH) | ✗ | ✗ | ✗ | ✓ | ✓ |
-| Product (DELETE) | ✗ | ✗ | ✗ | ✗ | ✓ |
-| Category / Material (GET) | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Category / Material (POST/PUT) | ✗ | ✗ | ✗ | ✓ | ✓ |
-| Category (DELETE) | ✗ | ✗ | ✗ | ✗ | ✓ |
-| Cart (full) | ✓ | ✗ | ✗ | ✗ | ✓ |
-| Order (GET own) | ✓ | n/a | n/a | n/a | n/a |
-| Order (GET all / filter) | ✗ | ✓ | ✗ | ✗ | ✓ |
-| Order (PATCH status) | ✗ | ✓ | ✓ | ✗ | ✓ |
-| Order (POST cancel) | ✓ (PENDING/CONFIRMED only) | ✗ | ✗ | ✗ | ✓ |
-| Inventory (GET/PATCH) | ✗ | ✗ | ✓ | ✗ | ✓ |
-| Promotion (CRUD) | ✗ | ✗ | ✗ | ✗ | ✓ |
-| Promotion (validate) | ✓ | ✗ | ✗ | ✗ | ✓ |
-| Review (GET) | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Review (POST) | ✓ | ✗ | ✗ | ✗ | ✓ |
-| Review (PATCH status) | ✗ | ✗ | ✗ | ✓ | ✓ |
-| Admin Dashboard | ✗ | ✗ | ✗ | ✗ | ✓ |
-
----
-
-## 9. 10 Phân hệ nghiệp vụ
-
-| Module | Mô tả |
+| Role | Phạm vi |
 |---|---|
-| **M01 — Authentication** | Register, login, JWT, refresh token, logout |
-| **M02 — Product Catalog** | CRUD products với đầy đủ field đặc thù ngành gỗ |
-| **M03 — Category / Material** | Category cây phân cấp (Indoor → Room), Material (Oak, Walnut, ...) |
-| **M04 — Search & Filter** | keyword + environment + room + woodType + price range, có compound index |
-| **M05 — Cart** | Persistent cart, snapshot price, validate stock khi add |
-| **M06 — Order** | Checkout flow với state machine: PENDING → CONFIRMED → PROCESSING → SHIPPING → DELIVERED |
-| **M07 — Inventory** | Atomic reserve / release / commit, low-stock alert |
-| **M08 — Promotion** | PERCENTAGE / FIXED_AMOUNT voucher, min order, cap, usage limit |
-| **M09 — Review** | Yêu cầu order DELIVERED, unique user+product+order, denormalize rating |
-| **M10 — Administration / Reporting** | Admin Dashboard với MongoDB aggregation pipeline |
+| `CUSTOMER` | Tự đăng ký, mua hàng, giỏ hàng, review đơn đã giao, hồ sơ cá nhân |
+| `SALES` | Xem/lọc đơn, cập nhật trạng thái, in phiếu giao & biên nhận, quản lý khách hàng |
+| `WAREHOUSE` | Tồn kho, điều chỉnh + file minh chứng, phiếu in, chuẩn bị đơn, tạo/chạy chuyến xe |
+| `CONTENT` | CRUD product/category/material, duyệt review |
+| `ADMIN` | Toàn quyền: dashboard, promotion, hard-delete, debug/audit, mọi thao tác |
+| `DRIVER` | Xem chuyến được giao, cập nhật kết quả giao từng đơn |
+| `ASSEMBLER` | Đi kèm chuyến (tối đa 2 người/chuyến) |
 
-### 12 MongoDB Collections
+| Chức năng | CUSTOMER | SALES | WAREHOUSE | CONTENT | ADMIN | DRIVER |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Product GET / POST-PUT / DELETE | ✓ / ✗ / ✗ | ✓ / ✗ / ✗ | ✓ / ✗ / ✗ | ✓ / ✓ / ✗ | ✓ / ✓ / ✓ | ✗ |
+| Cart | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ |
+| Order GET own / GET all / PATCH status | ✓ / ✗ / ✗ | ✗ / ✓ / ✓ | ✗ / ✗ / ✓ | ✗ / ✗ / ✗ | ✓ / ✓ / ✓ | ✗ / ✗ / ✗ |
+| Inventory GET & adjust | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ |
+| Chuyến xe (create / start / cancel) | ✗ | ✓ | ✓ | ✗ | ✓ | ✗ |
+| Cập nhật kết quả giao trên xe | ✗ | ✗ | ✓ | ✗ | ✓ | ✓ |
+| Promotion CRUD / validate | ✗ / ✓ | ✗ / ✗ | ✗ / ✗ | ✗ / ✗ | ✓ / ✓ | ✗ |
+| Review POST / duyệt | ✓ / ✗ | ✗ / ✗ | ✗ / ✗ | ✗ / ✓ | ✓ / ✓ | ✗ |
+| Dashboard & reporting | ✗ | ✓ | ✓ | ✗ | ✓ | ✗ |
 
-`users` · `roles` · `products` · `categories` · `materials` · `inventories` · `carts` · `orders` · `payments` · `promotions` · `reviews` · `notifications`
+> Chính sách bảo mật, giao hàng & đổi trả được hiển thị tại 3 route `/chinh-sach-*`; checkbox "Tôi đồng ý" bắt buộc ở đăng ký & checkout.
 
 ---
 
-## 10. Development Phases
+## 9. Phân hệ nghiệp vụ
 
-| Phase | Mô tả | Status |
+| Module | Chức năng chính |
+|---|---|
+| **Auth & User** | Đăng ký OTP qua Resend API, login JWT, refresh, quên mật khẩu, hồ sơ, đổi mật khẩu |
+| **Catalog** | Product (SKU, woodType, environment INDOOR/OUTDOOR/BOTH, kích thước, giá, khuyến mãi), category, material |
+| **Search & Filter** | Keyword (regex escaped + exact SKU), environment, room, material, khoảng giá, phân trang ở tầng DB, sản phẩm liên quan theo 3 bucket |
+| **Cart & Checkout** | Giữ giá tại thời điểm thêm, checkbox chọn sản phẩm, validate tồn khả dụng, ghi chú khách hàng, chọn quận/phường TP.HCM |
+| **Order & Payment** | State machine `PENDING → CONFIRMED → PROCESSING → SHIPPING → DELIVERED` + `CANCELLED / RESCHEDULED / RETURNED`; hoàn voucher khi huỷ; thanh toán mô phỏng |
+| **Inventory** | 3 lượng tồn, `reserve/release/commit`, lịch sử biến động, 7+ lý do điều chỉnh, file minh chứng GridFS, 8 mẫu phiếu Excel |
+| **Delivery** | 3 VehicleType, capacity 3 chiều (kg / m³ / cm), chọn tài xế + 2 lắp ráp, start/arrive/deliver/unreachable/reschedule/fail, giao lại, giao thất bại, recompute status |
+| **Promotion** | PERCENTAGE / FIXED_AMOUNT, min order, cap, usage limit, parse `datetime-local` đúng múi giờ VN |
+| **Review** | Chỉ khi đơn DELIVERED, unique user+product+order, khách tự sửa/xoá đánh giá của mình |
+| **Reporting** | KPI, doanh thu theo tháng/ngày (Asia/Ho_Chi_Minh), cơ cấu đơn, top 10 bán chạy, tỷ trọng trong nhà/ngoài trời |
+| **Printing** | Phiếu giao hàng A4 + biên nhận thu tiền (số tiền bằng chữ, 3 ô ký, QR chuyển khoản) |
+| **Gateway & Realtime** | Proxy `/api/v1`, JWT verify chung, Socket.IO namespace `/realtime`, notify đơn mới / đổi trạng thái / low-stock |
+
+### 13 MongoDB collections
+
+`users` · `products` · `categories` · `materials` · `inventories` · `inventory_histories` · `carts` · `orders` · `payments` · `promotions` · `reviews` · `shippingdistances` · `notifications` · *(plus GridFS `fs.files` / `fs.chunks`)*
+
+---
+
+## 10. Test
+
+```bash
+# Backend — 14 test class (JUnit 5 + Mockito + Flapdoodle embedded Mongo)
+cd backend/furniture-api && mvn test
+
+# Frontend — Vitest + Testing Library + MSW
+cd frontend/customer-app && npm test
+cd frontend/admin-app && npm test
+
+# Lint
+cd frontend/<app> && npm run lint
+```
+
+Test chú trọng nhánh âm tính: sai role, sai trạng thái, hủy đơn hoàn voucher, filter ngày, validate tồn. Sau mỗi lần đổi constructor/service phải cập nhật mock (đã từng làm test không compile khi thêm repository vào `OrderService`).
+
+---
+
+## 11. Triển khai (Render / Vercel)
+
+| Thành phần | Nền tảng | Cấu hình |
 |---|---|---|
-| 0 | Monorepo Setup | ✅ |
-| 1 | Spring Boot Foundation | ✅ |
-| 2 | Authentication (M01) | ✅ |
-| 3 | Catalog (M02–M04) | ✅ |
-| 4 | Inventory (M07) | ✅ |
-| 5 | Cart (M05) | ✅ |
-| 6 | Promotion (M08) | ✅ |
-| 7 | Order + Payment (M06) | ✅ |
-| 8 | Review (M09) | ✅ |
-| 9 | Administration / Reporting (M10) | ✅ |
-| 10 | Node.js Gateway & Realtime | ✅ |
-| 11 | React Customer Website | ✅ |
-| 12 | React Admin Portal | ✅ |
-| 13 | Testing | ✅ |
-| 14 | Docker & Deployment + Seed Data | ✅ |
+| Backend + Gateway | Render | `render.yaml` (service `furniture-api`, `wood-furni`), Dockerfile ở root, đọc `PORT` từ env |
+| Customer SPA | Vercel | `frontend/customer-app/vercel.json` — SPA fallback, env production trỏ `https://wood-furni.onrender.com/api/v1` |
+| Admin SPA | Vercel | `frontend/admin-app/vercel.json` — tương tự |
+| MongoDB | MongoDB Atlas | `MONGODB_URI` inject vào backend (local dùng container `woodfurni-mongo`) |
+
+Chi tiết từng bước: [`RENDER_DEPLOY.md`](RENDER_DEPLOY.md). Lưu ý Render Free Tier ngủ sau inactivity → lần gọi đầu có thể chậm; cấu hình auto-index tắt để boot nhanh.
 
 ---
 
-## 11. License & Contact
+## 12. Tài liệu đồ án
 
-**WOODFURNI** — đồ án tốt nghiệp (KLTN) của *Mộc Việt Furniture*.
+| File / thư mục | Nội dung |
+|---|---|
+| `docs/ai-specs/` | Spec phát triển 14 phase + prompt Cursor gốc |
+| `docs/requirements/`, `docs/uml/`, `docs/diagrams/` | Use case, activity/class diagram (PlantUML) |
+| `docs/api/`, `docs/testing/` | Đặc tả API, kế hoạch & case test |
+| `docs/thesis/` | Báo cáo KLTN, khảo sát, cam kết sản phẩm |
+| `../Kiem tra ho so/AI_LOG.md` | Nhật ký sử dụng AI (208 commit · 79 prompt sinh mã · cập nhật 21/12/2026) |
+| `../Kiem tra ho so/` | SRS/S-DD, Progress log, UAT, test plan, bản export DB |
 
-**3 tính năng nổi bật:**
-
-- **Product Recommendation** — rule-based theo `categoryId + woodType + environment + priceRange`
-- **Realtime Order Notification** — WebSocket (Socket.IO) báo trạng thái đơn + đơn mới
-- **Smart Inventory Warning** — atomic reservation + low-stock threshold alert
-
-**Repo:** `woodfurni/` (monorepo: React + Node Gateway + Spring Boot + MongoDB)
-
-**Issues / đóng góp:** mở issue trên repo.
+> **Nguyên tắc:** AI là trợ lý, sinh viên là tác giả. Mọi mã AI sinh đều phải đọc, đối chiếu schema, chạy test và deploy thử trước khi commit — xem checklist trong `AI_LOG.md`.
 
 ---
 
-> 📘 Tài liệu kỹ thuật đầy đủ: `docs/ai-specs/WOODFURNI_AI_DEV_SPEC_1.md` —
-> 14 phase triển khai với prompt Cursor + DoD (Definition of Done) cụ thể từng task.
+*WOODFURNI · Mộc Việt Furniture · KLTN 2026 · MSSV 22110147 — Lý Gia Huy*
