@@ -1,0 +1,62 @@
+{
+  "collection": "categories",
+  "count": 5,
+  "exportedAt": "2026-12-21T03:57:50.493Z",
+  "documents": [
+    {
+      "_id": "6a85cdd91413cb55c33f176f",
+      "name": "Living Room",
+      "slug": "living-room",
+      "environment": "INDOOR",
+      "parentId": null,
+      "order": 1,
+      "status": "ACTIVE",
+      "createdAt": "2026-07-20T15:38:00.907Z",
+      "updatedAt": "2026-07-20T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1770",
+      "name": "Bedroom",
+      "slug": "bedroom",
+      "environment": "INDOOR",
+      "parentId": null,
+      "order": 2,
+      "status": "ACTIVE",
+      "createdAt": "2026-07-20T15:38:00.907Z",
+      "updatedAt": "2026-07-20T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1771",
+      "name": "Dining Room",
+      "slug": "dining-room",
+      "environment": "INDOOR",
+      "parentId": null,
+      "order": 3,
+      "status": "ACTIVE",
+      "createdAt": "2026-07-20T15:38:00.907Z",
+      "updatedAt": "2026-07-20T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1772",
+      "name": "Office",
+      "slug": "office",
+      "environment": "INDOOR",
+      "parentId": null,
+      "order": 4,
+      "status": "ACTIVE",
+      "createdAt": "2026-07-20T15:38:00.907Z",
+      "updatedAt": "2026-07-20T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1773",
+      "name": "Garden",
+      "slug": "garden",
+      "environment": "INDOOR",
+      "parentId": null,
+      "order": 5,
+      "status": "ACTIVE",
+      "createdAt": "2026-07-20T15:38:00.907Z",
+      "updatedAt": "2026-07-20T15:38:00.907Z"
+    }
+  ]
+}

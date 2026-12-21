@@ -1,0 +1,27 @@
+{
+  "collection": "reviews",
+  "count": 2,
+  "exportedAt": "2026-12-21T03:57:50.532Z",
+  "documents": [
+    {
+      "_id": "6a85cdd91413cb55c33f17a0",
+      "productId": "6a85cdd91413cb55c33f1779",
+      "userId": "6a85cdd91413cb55c33f1799",
+      "orderId": "6a85cdd91413cb55c33f179f",
+      "rating": 5,
+      "comment": "Sofa rất đẹp, gỗ Sồi chắc chắn, đệm ngồi êm. Giao hàng nhanh, nhân viên lắp đặt chuyên nghiệp.",
+      "status": "PUBLISHED",
+      "createdAt": "2026-08-14T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f17a1",
+      "productId": "6a85cdd91413cb55c33f177b",
+      "userId": "6a85cdd91413cb55c33f1799",
+      "orderId": "6a85cdd91413cb55c33f179f",
+      "rating": 4,
+      "comment": "Bàn ăn đúng mô tả, gỗ Thông nhẹ và dễ vệ sinh. Trừ 1 sao vì giao hàng trễ 1 ngày.",
+      "status": "PUBLISHED",
+      "createdAt": "2026-08-15T15:38:00.907Z"
+    }
+  ]
+}

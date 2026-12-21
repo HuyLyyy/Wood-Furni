@@ -1,0 +1,43 @@
+{
+  "collection": "payments",
+  "count": 3,
+  "exportedAt": "2026-12-21T03:57:50.520Z",
+  "documents": [
+    {
+      "_id": "6a85cdd91413cb55c33f17a4",
+      "orderId": "6a85cdd91413cb55c33f179f",
+      "method": "SANDBOX_CARD",
+      "amount": {
+        "$numberDecimal": "34750000"
+      },
+      "status": "SUCCESS",
+      "transactionRef": "TX-ORD-20260804-0001-CARD",
+      "paidAt": "2026-08-05T15:38:00.907Z",
+      "createdAt": "2026-08-04T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f17a5",
+      "orderId": "6a85cdd91413cb55c33f17a2",
+      "method": "SANDBOX_WALLET",
+      "amount": {
+        "$numberDecimal": "37200000"
+      },
+      "status": "SUCCESS",
+      "transactionRef": "TX-ORD-20260816-0001-WALLET",
+      "paidAt": "2026-08-17T15:38:00.907Z",
+      "createdAt": "2026-08-16T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f17a6",
+      "orderId": "6a85cdd91413cb55c33f17a3",
+      "method": "COD",
+      "amount": {
+        "$numberDecimal": "15930000"
+      },
+      "status": "PENDING",
+      "transactionRef": null,
+      "paidAt": null,
+      "createdAt": "2026-08-19T15:38:00.907Z"
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+    "generatedAt":  "2026-12-21T06:14:28Z",
+    "gitlab":  {
+                   "project":  "kltl-ute/271k/kl-02",
+                   "pipelines":  0,
+                   "result":  "No GitLab CI pipelines recorded"
+               },
+    "github":  {
+                   "repository":  "HuyLyyy/Wood-Furni",
+                   "workflowRuns":  13,
+                   "source":  "GitHub Actions CI/CD"
+               },
+    "records":  [
+                    {
+                        "source":  "github",
+                        "databaseId":  33612281173,
+                        "name":  "Deploy Backend to Render",
+                        "status":  "completed",
+                        "conclusion":  "success",
+                        "createdAt":  "2026-09-02T09:06:16Z",
+                        "updatedAt":  "2026-12-20T10:16:54Z",
+                        "url":  "https://github.com/HuyLyyy/Wood-Furni/actions/runs/33612281173"
+                    },
+                    {
+                        "source":  "github",
+                        "databaseId":  33611761735,
+                        "name":  "Deploy Backend to Render",
+                        "status":  "completed",
+                        "conclusion":  "success",
+                        "createdAt":  "2026-09-02T09:00:33Z",
+                        "updatedAt":  "2026-12-20T10:15:25Z",
+                        "url":  "https://github.com/HuyLyyy/Wood-Furni/actions/runs/33611761735"
+                    },
+                    {
+                        "source":  "github",
+                        "databaseId":  33610269539,
+                        "name":  "Deploy Backend to Render",
+                        "status":  "completed",
+                        "conclusion":  "success",
+                        "createdAt":  "2026-09-02T08:43:51Z",
+                        "updatedAt":  "2026-12-20T10:10:23Z",
+                        "url":  "https://github.com/HuyLyyy/Wood-Furni/actions/runs/33610269539"
+                    },
+                    {
+                        "source":  "github",
+                        "databaseId":  33607671346,
+                        "name":  "Deploy Backend to Render",
+                        "status":  "completed",
+                        "conclusion":  "success",
+                        "createdAt":  "2026-09-02T08:14:36Z",
+                        "updatedAt":  "2026-12-20T10:01:53Z",
+                        "url":  "https://github.com/HuyLyyy/Wood-Furni/actions/runs/33607671346"
+                    },
+                    {
+                        "source":  "github",
+                        "databaseId":  33605652621,
+                        "name":  "Deploy Backend to Render",
+                        "status":  "completed",
+                        "conclusion":  "success",
+                        "createdAt":  "2026-09-02T07:51:07Z",
+                        "updatedAt":  "2026-12-20T09:56:09Z",
+                        "url":  "https://github.com/HuyLyyy/Wood-Furni/actions/runs/33605652621"
+                    },
+                    {
+                        "source":  "github",
+                        "databaseId":  33528875798,
+                        "name":  "Deploy Backend to Render",
+                        "status":  "completed",
+                        "conclusion":  "success",
+                        "createdAt":  "2026-09-01T15:57:03Z",
+                        "updatedAt":  "2026-12-20T06:32:58Z",
+                        "url":  "https://github.com/HuyLyyy/Wood-Furni/actions/runs/33528875798"
+                    },
+                    {
+                        "source":  "github",
+                        "databaseId":  33520831987,
+                        "name":  "Deploy Backend to Render",
+                        "status":  "completed",
+                        "conclusion":  "success",
+                        "createdAt":  "2026-09-01T14:39:21Z",
+                        "updatedAt":  "2026-12-20T06:06:31Z",
+                        "url":  "https://github.com/HuyLyyy/Wood-Furni/actions/runs/33520831987"
+                    },
+                    {
+                        "source":  "github",
+                        "databaseId":  33514814170,
+                        "name":  "Deploy Backend to Render",
+                        "status":  "completed",
+                        "conclusion":  "success",
+                        "createdAt":  "2026-09-01T13:40:34Z",
+                        "updatedAt":  "2026-12-20T05:48:29Z",
+                        "url":  "https://github.com/HuyLyyy/Wood-Furni/actions/runs/33514814170"
+                    },
+                    {
+                        "source":  "github",
+                        "databaseId":  33513069362,
+                        "name":  "Deploy Backend to Render",
+                        "status":  "completed",
+                        "conclusion":  "success",
+                        "createdAt":  "2026-09-01T13:23:19Z",
+                        "updatedAt":  "2026-12-20T05:43:24Z",
+                        "url":  "https://github.com/HuyLyyy/Wood-Furni/actions/runs/33513069362"
+                    },
+                    {
+                        "source":  "github",
+                        "databaseId":  33509900234,
+                        "name":  "Deploy Backend to Render",
+                        "status":  "completed",
+                        "conclusion":  "success",
+                        "createdAt":  "2026-09-01T12:50:27Z",
+                        "updatedAt":  "2026-12-20T05:34:29Z",
+                        "url":  "https://github.com/HuyLyyy/Wood-Furni/actions/runs/33509900234"
+                    },
+                    {
+                        "source":  "github",
+                        "databaseId":  33508846997,
+                        "name":  "Deploy Backend to Render",
+                        "status":  "completed",
+                        "conclusion":  "success",
+                        "createdAt":  "2026-09-01T12:39:03Z",
+                        "updatedAt":  "2026-12-20T05:31:12Z",
+                        "url":  "https://github.com/HuyLyyy/Wood-Furni/actions/runs/33508846997"
+                    },
+                    {
+                        "source":  "github",
+                        "databaseId":  33508226393,
+                        "name":  "Deploy Backend to Render",
+                        "status":  "completed",
+                        "conclusion":  "success",
+                        "createdAt":  "2026-09-01T12:32:13Z",
+                        "updatedAt":  "2026-12-20T05:29:32Z",
+                        "url":  "https://github.com/HuyLyyy/Wood-Furni/actions/runs/33508226393"
+                    },
+                    {
+                        "source":  "github",
+                        "databaseId":  33506669700,
+                        "name":  "Deploy Backend to Render",
+                        "status":  "completed",
+                        "conclusion":  "success",
+                        "createdAt":  "2026-09-01T12:15:14Z",
+                        "updatedAt":  "2026-12-20T05:25:32Z",
+                        "url":  "https://github.com/HuyLyyy/Wood-Furni/actions/runs/33506669700"
+                    }
+                ]
+}

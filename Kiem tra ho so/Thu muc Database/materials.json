@@ -1,0 +1,47 @@
+{
+  "collection": "materials",
+  "count": 5,
+  "exportedAt": "2026-12-21T03:57:50.504Z",
+  "documents": [
+    {
+      "_id": "6a85cdd91413cb55c33f1774",
+      "name": "Oak",
+      "code": "OAK",
+      "description": "Gỗ Sồi — cứng, bền, vân đẹp, phù hợp nội thất cao cấp.",
+      "createdAt": "2026-07-20T15:38:00.907Z",
+      "updatedAt": "2026-07-20T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1775",
+      "name": "Walnut",
+      "code": "WALNUT",
+      "description": "Gỗ Óc Chó — màu nâu socola sang trọng, thường dùng cho nội thất hiện đại.",
+      "createdAt": "2026-07-20T15:38:00.907Z",
+      "updatedAt": "2026-07-20T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1776",
+      "name": "Pine",
+      "code": "PINE",
+      "description": "Gỗ Thông — nhẹ, giá phải chăng, thân thiện phong cách Bắc Âu.",
+      "createdAt": "2026-07-20T15:38:00.907Z",
+      "updatedAt": "2026-07-20T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1777",
+      "name": "Acacia",
+      "code": "ACACIA",
+      "description": "Gỗ Tràm — chịu nước tốt, phù hợp đồ ngoại thất và sân vườn.",
+      "createdAt": "2026-07-20T15:38:00.907Z",
+      "updatedAt": "2026-07-20T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1778",
+      "name": "Teak",
+      "code": "TEAK",
+      "description": "Gỗ Tếch — chịu thời tiết khắc nghiệt, lý tưởng cho ngoài trời.",
+      "createdAt": "2026-07-20T15:38:00.907Z",
+      "updatedAt": "2026-07-20T15:38:00.907Z"
+    }
+  ]
+}

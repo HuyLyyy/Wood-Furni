@@ -1,0 +1,222 @@
+{
+  "collection": "orders",
+  "count": 3,
+  "exportedAt": "2026-12-21T03:57:50.510Z",
+  "documents": [
+    {
+      "_id": "6a85cdd91413cb55c33f179f",
+      "orderNumber": "ORD-20260804-0001",
+      "customerId": "6a85cdd91413cb55c33f1799",
+      "items": [
+        {
+          "productId": "6a85cdd91413cb55c33f1779",
+          "productName": "Sofa Gỗ Sồi 3 Chỗ",
+          "sku": "IN001",
+          "unitPrice": {
+            "$numberDecimal": "25500000"
+          },
+          "quantity": 1,
+          "subtotal": {
+            "$numberDecimal": "25500000"
+          }
+        },
+        {
+          "productId": "6a85cdd91413cb55c33f177b",
+          "productName": "Bàn Ăn Gỗ Thông 6 Ghế",
+          "sku": "IN003",
+          "unitPrice": {
+            "$numberDecimal": "11250000"
+          },
+          "quantity": 1,
+          "subtotal": {
+            "$numberDecimal": "11250000"
+          }
+        }
+      ],
+      "shippingAddress": {
+        "label": "Nhà riêng",
+        "line1": "12 Nguyễn Huệ",
+        "ward": "Phường Bến Nghé",
+        "district": "Quận 1",
+        "city": "TP. Hồ Chí Minh",
+        "phone": "0901234567"
+      },
+      "promotionCode": "SUMMER2TR",
+      "discountAmount": {
+        "$numberDecimal": "2000000"
+      },
+      "subtotalAmount": {
+        "$numberDecimal": "36750000"
+      },
+      "totalAmount": {
+        "$numberDecimal": "34750000"
+      },
+      "status": "DELIVERED",
+      "paymentStatus": "PAID",
+      "statusHistory": [
+        {
+          "status": "PENDING",
+          "changedAt": "2026-08-04T15:38:00.907Z",
+          "changedBy": "6a85cdd91413cb55c33f1799"
+        },
+        {
+          "status": "CONFIRMED",
+          "changedAt": "2026-08-05T15:38:00.907Z",
+          "changedBy": "6a85cdd91413cb55c33f179c"
+        },
+        {
+          "status": "PROCESSING",
+          "changedAt": "2026-08-06T15:38:00.907Z",
+          "changedBy": "6a85cdd91413cb55c33f179c"
+        },
+        {
+          "status": "SHIPPING",
+          "changedAt": "2026-08-09T15:38:00.907Z",
+          "changedBy": "6a85cdd91413cb55c33f179d"
+        },
+        {
+          "status": "DELIVERED",
+          "changedAt": "2026-08-12T15:38:00.907Z",
+          "changedBy": "6a85cdd91413cb55c33f179d"
+        }
+      ],
+      "createdAt": "2026-08-04T15:38:00.907Z",
+      "updatedAt": "2026-08-12T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f17a2",
+      "orderNumber": "ORD-20260816-0001",
+      "customerId": "6a85cdd91413cb55c33f179a",
+      "items": [
+        {
+          "productId": "6a85cdd91413cb55c33f177e",
+          "productName": "Bộ Bàn Ghế Sân Vườn Gỗ Teak",
+          "sku": "OUT001",
+          "unitPrice": {
+            "$numberDecimal": "22500000"
+          },
+          "quantity": 1,
+          "subtotal": {
+            "$numberDecimal": "22500000"
+          }
+        },
+        {
+          "productId": "6a85cdd91413cb55c33f177f",
+          "productName": "Ghế Tắm Nắng Gỗ Teak Có Bánh Xe",
+          "sku": "OUT002",
+          "unitPrice": {
+            "$numberDecimal": "7350000"
+          },
+          "quantity": 2,
+          "subtotal": {
+            "$numberDecimal": "14700000"
+          }
+        }
+      ],
+      "shippingAddress": {
+        "label": "Nhà riêng",
+        "line1": "45 Trần Phú",
+        "ward": "Phường Điện Biên",
+        "district": "Quận Ba Đình",
+        "city": "Hà Nội",
+        "phone": "0909876543"
+      },
+      "promotionCode": null,
+      "discountAmount": {
+        "$numberDecimal": "0"
+      },
+      "subtotalAmount": {
+        "$numberDecimal": "37200000"
+      },
+      "totalAmount": {
+        "$numberDecimal": "37200000"
+      },
+      "status": "SHIPPING",
+      "paymentStatus": "PAID",
+      "statusHistory": [
+        {
+          "status": "PENDING",
+          "changedAt": "2026-08-16T15:38:00.907Z",
+          "changedBy": "6a85cdd91413cb55c33f179a"
+        },
+        {
+          "status": "CONFIRMED",
+          "changedAt": "2026-08-17T15:38:00.907Z",
+          "changedBy": "6a85cdd91413cb55c33f179c"
+        },
+        {
+          "status": "PROCESSING",
+          "changedAt": "2026-08-18T15:38:00.907Z",
+          "changedBy": "6a85cdd91413cb55c33f179d"
+        },
+        {
+          "status": "SHIPPING",
+          "changedAt": "2026-08-19T15:38:00.907Z",
+          "changedBy": "6a85cdd91413cb55c33f179d"
+        }
+      ],
+      "createdAt": "2026-08-16T15:38:00.907Z",
+      "updatedAt": "2026-08-19T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f17a3",
+      "orderNumber": "ORD-20260819-0001",
+      "customerId": "6a85cdd91413cb55c33f1799",
+      "items": [
+        {
+          "productId": "6a85cdd91413cb55c33f177c",
+          "productName": "Bàn Làm Việc Gỗ Sồi Có Ngăn Kéo",
+          "sku": "IN004",
+          "unitPrice": {
+            "$numberDecimal": "9800000"
+          },
+          "quantity": 1,
+          "subtotal": {
+            "$numberDecimal": "9800000"
+          }
+        },
+        {
+          "productId": "6a85cdd91413cb55c33f1784",
+          "productName": "Ghế Văn Phòng Gỗ Óc Chó Bọc Da",
+          "sku": "EX002",
+          "unitPrice": {
+            "$numberDecimal": "3950000"
+          },
+          "quantity": 2,
+          "subtotal": {
+            "$numberDecimal": "7900000"
+          }
+        }
+      ],
+      "shippingAddress": {
+        "label": "Văn phòng",
+        "line1": "Tầng 5, 99 Lê Lợi",
+        "ward": "Phường Bến Thành",
+        "district": "Quận 1",
+        "city": "TP. Hồ Chí Minh",
+        "phone": "0901234567"
+      },
+      "promotionCode": "WELCOME10",
+      "discountAmount": {
+        "$numberDecimal": "1770000"
+      },
+      "subtotalAmount": {
+        "$numberDecimal": "17700000"
+      },
+      "totalAmount": {
+        "$numberDecimal": "15930000"
+      },
+      "status": "PENDING",
+      "paymentStatus": "UNPAID",
+      "statusHistory": [
+        {
+          "status": "PENDING",
+          "changedAt": "2026-08-19T15:38:00.907Z",
+          "changedBy": "6a85cdd91413cb55c33f1799"
+        }
+      ],
+      "createdAt": "2026-08-19T15:38:00.907Z",
+      "updatedAt": "2026-08-19T15:38:00.907Z"
+    }
+  ]
+}

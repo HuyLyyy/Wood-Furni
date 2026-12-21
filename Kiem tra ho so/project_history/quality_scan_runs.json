@@ -1,0 +1,49 @@
+[
+    {
+        "command": "gitleaks detect --source . --report-path submission_docs/quality_reports/gitleaks_report.json",
+        "cwd": "C:\\Users\\Huy\\kltn-woodfurni",
+        "status": "failed",
+        "exitCode": null,
+        "at": "2026-12-18T08:52:00+07:00",
+        "output": "gitleaks : The term 'gitleaks' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.",
+        "note": "gitleaks is not installed on this machine (not in PATH). No gitleaks_report.json was generated."
+    },
+    {
+        "command": "npm run lint -- --output-file submission_docs/quality_reports/lint_report.json --format json",
+        "cwd": "C:\\Users\\Huy\\kltn-woodfurni",
+        "status": "failed",
+        "exitCode": 1,
+        "at": "2026-12-18T08:53:00+07:00",
+        "output": "npm error Missing script: \"lint\"\nnpm error Did you mean this?\nnpm error   npm link # Symlink a package folder\nnpm error To see a list of scripts, run:\nnpm error   npm run",
+        "note": "No package.json at repository root, so the root-level lint script does not exist. Lint is defined in woodfurni/frontend/customer-app and woodfurni/frontend/admin-app."
+    },
+    {
+        "command": "npm run lint -- --output-file ../../../submission_docs/quality_reports/lint_report_admin.json --format json",
+        "cwd": "woodfurni/frontend/admin-app",
+        "status": "success",
+        "exitCode": 0,
+        "at": "2026-12-18T08:54:00+07:00",
+        "reportPath": "submission_docs/quality_reports/lint_report_admin.json",
+        "summary": {
+            "files": 78,
+            "errors": 0,
+            "warnings": 5,
+            "filesWithIssues": 4
+        }
+    },
+    {
+        "command": "npm run lint -- --output-file ../../../submission_docs/quality_reports/lint_report_customer.json --format json",
+        "cwd": "woodfurni/frontend/customer-app",
+        "status": "success_after_fix",
+        "exitCode": 0,
+        "at": "2026-12-18T08:56:00+07:00",
+        "reportPath": "submission_docs/quality_reports/lint_report_customer.json",
+        "summary": {
+            "files": 75,
+            "errors": 0,
+            "warnings": 3,
+            "filesWithIssues": 2
+        },
+        "note": "First run failed with 'ESLint couldn't find a configuration file'. Copied .eslintrc.cjs from admin-app to customer-app, then re-ran successfully."
+    }
+]

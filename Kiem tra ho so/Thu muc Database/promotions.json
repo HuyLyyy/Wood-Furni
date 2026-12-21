@@ -1,0 +1,43 @@
+{
+  "collection": "promotions",
+  "count": 2,
+  "exportedAt": "2026-12-21T03:57:50.529Z",
+  "documents": [
+    {
+      "_id": "6a85cdd91413cb55c33f1797",
+      "code": "WELCOME10",
+      "type": "PERCENTAGE",
+      "value": {
+        "$numberDecimal": "10"
+      },
+      "minOrderAmount": {
+        "$numberDecimal": "5000000"
+      },
+      "maxDiscountAmount": {
+        "$numberDecimal": "2000000"
+      },
+      "startDate": "2026-07-20T15:38:00.907Z",
+      "endDate": "2026-10-18T15:38:00.907Z",
+      "usageLimit": 100,
+      "usedCount": 1,
+      "status": "ACTIVE"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1798",
+      "code": "SUMMER2TR",
+      "type": "FIXED_AMOUNT",
+      "value": {
+        "$numberDecimal": "2000000"
+      },
+      "minOrderAmount": {
+        "$numberDecimal": "20000000"
+      },
+      "maxDiscountAmount": null,
+      "startDate": "2026-08-04T15:38:00.907Z",
+      "endDate": "2026-10-03T15:38:00.907Z",
+      "usageLimit": 50,
+      "usedCount": 0,
+      "status": "ACTIVE"
+    }
+  ]
+}

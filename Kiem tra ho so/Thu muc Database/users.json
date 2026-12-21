@@ -1,0 +1,111 @@
+{
+  "collection": "users",
+  "count": 6,
+  "exportedAt": "2026-12-21T03:57:50.537Z",
+  "documents": [
+    {
+      "_id": "6a85cdd91413cb55c33f179b",
+      "email": "admin@woodfurni.vn",
+      "passwordHash": "$2b$10$qv.c26WQx8u8VU88xVVSXe.gK6Xq605yh5dN9yqJwGskjdb9t2Q/O",
+      "fullName": "Nguyễn Văn Admin",
+      "phone": "0900000001",
+      "role": "ADMIN",
+      "addresses": [],
+      "status": "ACTIVE",
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-07-30T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f179c",
+      "email": "sales@woodfurni.vn",
+      "passwordHash": "$2b$10$k7lTrvOVjuOhcI5lh1jlHeIwaTNYO0y2O53SVUIu/LJ8rf8UZoXte",
+      "fullName": "Trần Thị Sales",
+      "phone": "0900000002",
+      "role": "SALES",
+      "addresses": [],
+      "status": "ACTIVE",
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-07-30T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f179d",
+      "email": "warehouse@woodfurni.vn",
+      "passwordHash": "$2b$10$DY24lQj.Xm1/AoN1DxeEl.kt0vcsBDayKXZtFRSSvTSYB8c25XbQu",
+      "fullName": "Lê Văn Kho",
+      "phone": "0900000003",
+      "role": "WAREHOUSE",
+      "addresses": [],
+      "status": "ACTIVE",
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-07-30T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f179e",
+      "email": "content@woodfurni.vn",
+      "passwordHash": "$2b$10$NJuhRqGy8JoQ.1XFZA5BRuuRw.x2mRkNNRatI18T//f21QHfV5I/S",
+      "fullName": "Phạm Thị Content",
+      "phone": "0900000004",
+      "role": "CONTENT",
+      "addresses": [],
+      "status": "ACTIVE",
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-07-30T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1799",
+      "email": "customer1@woodfurni.vn",
+      "passwordHash": "$2b$10$pGL5925LwDuH8jzKmDOXZ.Llrn0.qdx.7IIpH8KRbvTMnvYyJkoVS",
+      "fullName": "Hoàng Minh Khách",
+      "phone": "0901234567",
+      "role": "CUSTOMER",
+      "addresses": [
+        {
+          "id": "addr-c1-default",
+          "label": "Nhà riêng",
+          "line1": "12 Nguyễn Huệ",
+          "ward": "Phường Bến Nghé",
+          "district": "Quận 1",
+          "city": "TP. Hồ Chí Minh",
+          "phone": "0901234567",
+          "isDefault": true
+        },
+        {
+          "id": "addr-c1-office",
+          "label": "Văn phòng",
+          "line1": "Tầng 5, 99 Lê Lợi",
+          "ward": "Phường Bến Thành",
+          "district": "Quận 1",
+          "city": "TP. Hồ Chí Minh",
+          "phone": "0901234567",
+          "isDefault": false
+        }
+      ],
+      "status": "ACTIVE",
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-07-30T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f179a",
+      "email": "customer2@woodfurni.vn",
+      "passwordHash": "$2b$10$Bj1rJh98C4wnf937OFp.9OLK.WC4yEiQs6Z.2nxwJ/37bbRnT16zC",
+      "fullName": "Đỗ Thị Mua",
+      "phone": "0909876543",
+      "role": "CUSTOMER",
+      "addresses": [
+        {
+          "id": "addr-c2-default",
+          "label": "Nhà riêng",
+          "line1": "45 Trần Phú",
+          "ward": "Phường Điện Biên",
+          "district": "Quận Ba Đình",
+          "city": "Hà Nội",
+          "phone": "0909876543",
+          "isDefault": true
+        }
+      ],
+      "status": "ACTIVE",
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-07-30T15:38:00.907Z"
+    }
+  ]
+}

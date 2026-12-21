@@ -1,0 +1,127 @@
+{
+  "collection": "inventories",
+  "count": 15,
+  "exportedAt": "2026-12-21T03:57:50.498Z",
+  "documents": [
+    {
+      "_id": "6a85cdd91413cb55c33f1788",
+      "productId": "6a85cdd91413cb55c33f1779",
+      "quantityOnHand": 11,
+      "quantityReserved": 0,
+      "lowStockThreshold": 5,
+      "updatedAt": "2026-08-19T15:38:01.152Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1789",
+      "productId": "6a85cdd91413cb55c33f177a",
+      "quantityOnHand": 8,
+      "quantityReserved": 0,
+      "lowStockThreshold": 5,
+      "updatedAt": "2026-08-19T15:38:01.112Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f178a",
+      "productId": "6a85cdd91413cb55c33f177b",
+      "quantityOnHand": 24,
+      "quantityReserved": 0,
+      "lowStockThreshold": 5,
+      "updatedAt": "2026-08-19T15:38:01.159Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f178b",
+      "productId": "6a85cdd91413cb55c33f177c",
+      "quantityOnHand": 18,
+      "quantityReserved": 1,
+      "lowStockThreshold": 5,
+      "updatedAt": "2026-08-19T15:38:01.162Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f178c",
+      "productId": "6a85cdd91413cb55c33f177d",
+      "quantityOnHand": 6,
+      "quantityReserved": 0,
+      "lowStockThreshold": 5,
+      "updatedAt": "2026-08-19T15:38:01.112Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f178d",
+      "productId": "6a85cdd91413cb55c33f177e",
+      "quantityOnHand": 3,
+      "quantityReserved": 1,
+      "lowStockThreshold": 5,
+      "updatedAt": "2026-08-19T15:38:01.160Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f178e",
+      "productId": "6a85cdd91413cb55c33f177f",
+      "quantityOnHand": 15,
+      "quantityReserved": 2,
+      "lowStockThreshold": 5,
+      "updatedAt": "2026-08-19T15:38:01.161Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f178f",
+      "productId": "6a85cdd91413cb55c33f1780",
+      "quantityOnHand": 10,
+      "quantityReserved": 0,
+      "lowStockThreshold": 5,
+      "updatedAt": "2026-08-19T15:38:01.112Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1790",
+      "productId": "6a85cdd91413cb55c33f1781",
+      "quantityOnHand": 30,
+      "quantityReserved": 0,
+      "lowStockThreshold": 5,
+      "updatedAt": "2026-08-19T15:38:01.112Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1791",
+      "productId": "6a85cdd91413cb55c33f1782",
+      "quantityOnHand": 14,
+      "quantityReserved": 0,
+      "lowStockThreshold": 5,
+      "updatedAt": "2026-08-19T15:38:01.112Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1792",
+      "productId": "6a85cdd91413cb55c33f1783",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "lowStockThreshold": 5,
+      "updatedAt": "2026-08-19T15:38:01.112Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1793",
+      "productId": "6a85cdd91413cb55c33f1784",
+      "quantityOnHand": 22,
+      "quantityReserved": 2,
+      "lowStockThreshold": 5,
+      "updatedAt": "2026-08-19T15:38:01.163Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1794",
+      "productId": "6a85cdd91413cb55c33f1785",
+      "quantityOnHand": 18,
+      "quantityReserved": 0,
+      "lowStockThreshold": 5,
+      "updatedAt": "2026-08-19T15:38:01.112Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1795",
+      "productId": "6a85cdd91413cb55c33f1786",
+      "quantityOnHand": 12,
+      "quantityReserved": 0,
+      "lowStockThreshold": 5,
+      "updatedAt": "2026-08-19T15:38:01.112Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1796",
+      "productId": "6a85cdd91413cb55c33f1787",
+      "quantityOnHand": 4,
+      "quantityReserved": 0,
+      "lowStockThreshold": 5,
+      "updatedAt": "2026-08-19T15:38:01.112Z"
+    }
+  ]
+}

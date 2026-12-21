@@ -1,0 +1,47 @@
+{
+  "collection": "notifications",
+  "count": 3,
+  "exportedAt": "2026-12-21T03:57:50.507Z",
+  "documents": [
+    {
+      "_id": "6a85cdd91413cb55c33f17a7",
+      "userId": "6a85cdd91413cb55c33f179b",
+      "type": "ORDER_STATUS",
+      "title": "Đơn hàng mới",
+      "message": "Đơn ORD-20260819-0001 vừa được tạo, tổng 15.930.000đ.",
+      "payload": {
+        "orderId": "6a85cdd91413cb55c33f17a3",
+        "orderNumber": "ORD-20260819-0001"
+      },
+      "isRead": false,
+      "createdAt": "2026-08-19T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f17a8",
+      "userId": "6a85cdd91413cb55c33f179d",
+      "type": "LOW_STOCK",
+      "title": "Cảnh báo tồn kho thấp",
+      "message": "Sản phẩm OUT001 chỉ còn 3 sản phẩm.",
+      "payload": {
+        "productId": "6a85cdd91413cb55c33f177e",
+        "quantityOnHand": 3,
+        "threshold": 5
+      },
+      "isRead": false,
+      "createdAt": "2026-08-18T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f17a9",
+      "userId": "6a85cdd91413cb55c33f1799",
+      "type": "ORDER_STATUS",
+      "title": "Đơn hàng đã giao",
+      "message": "Đơn ORD-20260804-0001 đã được giao thành công. Cảm ơn quý khách!",
+      "payload": {
+        "orderId": "6a85cdd91413cb55c33f179f",
+        "orderNumber": "ORD-20260804-0001"
+      },
+      "isRead": true,
+      "createdAt": "2026-08-12T15:38:00.907Z"
+    }
+  ]
+}

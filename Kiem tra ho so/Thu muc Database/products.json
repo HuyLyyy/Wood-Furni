@@ -1,0 +1,531 @@
+{
+  "collection": "products",
+  "count": 15,
+  "exportedAt": "2026-12-21T03:57:50.524Z",
+  "documents": [
+    {
+      "_id": "6a85cdd91413cb55c33f1779",
+      "sku": "IN001",
+      "name": "Sofa Gỗ Sồi 3 Chỗ",
+      "slug": "sofa-go-soi-3-cho",
+      "categoryId": "6a85cdd91413cb55c33f176f",
+      "materialIds": [
+        "6a85cdd91413cb55c33f1774"
+      ],
+      "environment": "INDOOR",
+      "room": "LIVING_ROOM",
+      "dimensions": {
+        "width": 220,
+        "height": 85,
+        "depth": 90
+      },
+      "weight": 65,
+      "color": "Nâu tự nhiên",
+      "finish": "Lacquer bóng mờ",
+      "price": {
+        "$numberDecimal": "28500000"
+      },
+      "salePrice": {
+        "$numberDecimal": "25500000"
+      },
+      "images": [
+        "https://placehold.co/800x600/8B6F47/FFF?text=IN001"
+      ],
+      "description": "Sofa 3 chỗ ngồi làm từ gỗ Sồi tự nhiên nhập khẩu, khung chắc chắn, vân gỗ đẹp. Kèm đệm mousse D40 bọc vải nỉ cao cấp. Phù hợp phòng khách hiện đại.",
+      "warranty": "24 tháng",
+      "status": "ACTIVE",
+      "ratingAverage": 4.8,
+      "ratingCount": 12,
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-08-18T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f177a",
+      "sku": "IN002",
+      "name": "Giường Ngủ Gỗ Óc Chó 1m8",
+      "slug": "giuong-ngu-go-oc-cho-1m8",
+      "categoryId": "6a85cdd91413cb55c33f1770",
+      "materialIds": [
+        "6a85cdd91413cb55c33f1775"
+      ],
+      "environment": "INDOOR",
+      "room": "BEDROOM",
+      "dimensions": {
+        "width": 180,
+        "height": 110,
+        "depth": 210
+      },
+      "weight": 95,
+      "color": "Nâu socola",
+      "finish": "Oliu tự nhiên",
+      "price": {
+        "$numberDecimal": "32500000"
+      },
+      "salePrice": null,
+      "images": [
+        "https://placehold.co/800x600/8B6F47/FFF?text=IN002"
+      ],
+      "description": "Giường ngủ đôi 1m8 gỗ Óc Chó nguyên khối, đầu giường bọc da công nghiệp. Thiết kế tối giản, sang trọng cho phòng ngủ master.",
+      "warranty": "36 tháng",
+      "status": "ACTIVE",
+      "ratingAverage": 4.9,
+      "ratingCount": 8,
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-08-18T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f177b",
+      "sku": "IN003",
+      "name": "Bàn Ăn Gỗ Thông 6 Ghế",
+      "slug": "ban-an-go-thong-6-ghe",
+      "categoryId": "6a85cdd91413cb55c33f1771",
+      "materialIds": [
+        "6a85cdd91413cb55c33f1776"
+      ],
+      "environment": "INDOOR",
+      "room": "DINING_ROOM",
+      "dimensions": {
+        "width": 180,
+        "height": 75,
+        "depth": 90
+      },
+      "weight": 45,
+      "color": "Nâu nhạt",
+      "finish": "Sơn PU mờ",
+      "price": {
+        "$numberDecimal": "12500000"
+      },
+      "salePrice": {
+        "$numberDecimal": "11250000"
+      },
+      "images": [
+        "https://placehold.co/800x600/8B6F47/FFF?text=IN003"
+      ],
+      "description": "Bộ bàn ăn 6 ghế làm từ gỗ Thông tự nhiên, phong cách Scandinavian. Mặt bàn phủ lớp chống thấm, dễ vệ sinh.",
+      "warranty": "12 tháng",
+      "status": "ACTIVE",
+      "ratingAverage": 4.5,
+      "ratingCount": 15,
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-08-18T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f177c",
+      "sku": "IN004",
+      "name": "Bàn Làm Việc Gỗ Sồi Có Ngăn Kéo",
+      "slug": "ban-lam-viec-go-soi-co-ngan-keo",
+      "categoryId": "6a85cdd91413cb55c33f1772",
+      "materialIds": [
+        "6a85cdd91413cb55c33f1774"
+      ],
+      "environment": "INDOOR",
+      "room": "OFFICE",
+      "dimensions": {
+        "width": 140,
+        "height": 75,
+        "depth": 60
+      },
+      "weight": 38,
+      "color": "Nâu tự nhiên",
+      "finish": "Lacquer bóng mờ",
+      "price": {
+        "$numberDecimal": "9800000"
+      },
+      "salePrice": null,
+      "images": [
+        "https://placehold.co/800x600/8B6F47/FFF?text=IN004"
+      ],
+      "description": "Bàn làm việc gỗ Sồi tự nhiên, 3 ngăn kéo ray âm, mặt bàn rộng rãi cho laptop + tài liệu. Lắp ráp đơn giản.",
+      "warranty": "24 tháng",
+      "status": "ACTIVE",
+      "ratingAverage": 4.3,
+      "ratingCount": 6,
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-08-18T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f177d",
+      "sku": "IN005",
+      "name": "Tủ Quần Áo 3 Cánh Gỗ Óc Chó",
+      "slug": "tu-quan-ao-3-canh-go-oc-cho",
+      "categoryId": "6a85cdd91413cb55c33f1770",
+      "materialIds": [
+        "6a85cdd91413cb55c33f1775"
+      ],
+      "environment": "INDOOR",
+      "room": "BEDROOM",
+      "dimensions": {
+        "width": 180,
+        "height": 220,
+        "depth": 60
+      },
+      "weight": 120,
+      "color": "Nâu socola",
+      "finish": "Oliu tự nhiên",
+      "price": {
+        "$numberDecimal": "28000000"
+      },
+      "salePrice": {
+        "$numberDecimal": "24500000"
+      },
+      "images": [
+        "https://placehold.co/800x600/8B6F47/FFF?text=IN005"
+      ],
+      "description": "Tủ quần áo 3 cánh gỗ Óc Chó, bên trong chia ngăn thông minh: kệ treo, ngăn gấp, ngăn kéo. Cửa gương soi toàn thân.",
+      "warranty": "36 tháng",
+      "status": "ACTIVE",
+      "ratingAverage": 4.7,
+      "ratingCount": 9,
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-08-18T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f177e",
+      "sku": "OUT001",
+      "name": "Bộ Bàn Ghế Sân Vườn Gỗ Teak",
+      "slug": "bo-ban-ghe-san-vuon-go-teak",
+      "categoryId": "6a85cdd91413cb55c33f1773",
+      "materialIds": [
+        "6a85cdd91413cb55c33f1778"
+      ],
+      "environment": "OUTDOOR",
+      "room": "GARDEN",
+      "dimensions": {
+        "width": 200,
+        "height": 75,
+        "depth": 100
+      },
+      "weight": 55,
+      "color": "Vàng nâu tự nhiên",
+      "finish": "Teak oil",
+      "price": {
+        "$numberDecimal": "22500000"
+      },
+      "salePrice": null,
+      "images": [
+        "https://placehold.co/800x600/8B6F47/FFF?text=OUT001"
+      ],
+      "description": "Bộ bàn ghế 4 chỗ ngoài trời gỗ Teak nhập khẩu, chịu mưa nắng tuyệt vời. Bao gồm 1 bàn chữ nhật + 4 ghế có đệm.",
+      "warranty": "60 tháng",
+      "status": "ACTIVE",
+      "ratingAverage": 4.9,
+      "ratingCount": 21,
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-08-18T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f177f",
+      "sku": "OUT002",
+      "name": "Ghế Tắm Nắng Gỗ Teak Có Bánh Xe",
+      "slug": "ghe-tam-nang-go-teak-co-banh-xe",
+      "categoryId": "6a85cdd91413cb55c33f1773",
+      "materialIds": [
+        "6a85cdd91413cb55c33f1778"
+      ],
+      "environment": "OUTDOOR",
+      "room": "GARDEN",
+      "dimensions": {
+        "width": 70,
+        "height": 95,
+        "depth": 180
+      },
+      "weight": 28,
+      "color": "Vàng nâu",
+      "finish": "Teak oil",
+      "price": {
+        "$numberDecimal": "8500000"
+      },
+      "salePrice": {
+        "$numberDecimal": "7350000"
+      },
+      "images": [
+        "https://placehold.co/800x600/8B6F47/FFF?text=OUT002"
+      ],
+      "description": "Ghế tắm nắng gỗ Teak, điều chỉnh 5 nấc ngả, bánh xe di chuyển. Hoàn hảo cho hồ bơi hoặc sân vườn.",
+      "warranty": "36 tháng",
+      "status": "ACTIVE",
+      "ratingAverage": 4.6,
+      "ratingCount": 11,
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-08-18T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1780",
+      "sku": "OUT003",
+      "name": "Xích Đu Gỗ Tràm Sân Vườn",
+      "slug": "xich-du-go-tram-san-vuon",
+      "categoryId": "6a85cdd91413cb55c33f1773",
+      "materialIds": [
+        "6a85cdd91413cb55c33f1777"
+      ],
+      "environment": "OUTDOOR",
+      "room": "GARDEN",
+      "dimensions": {
+        "width": 150,
+        "height": 180,
+        "depth": 120
+      },
+      "weight": 45,
+      "color": "Nâu ấm",
+      "finish": "Dầu lau tự nhiên",
+      "price": {
+        "$numberDecimal": "6500000"
+      },
+      "salePrice": null,
+      "images": [
+        "https://placehold.co/800x600/8B6F47/FFF?text=OUT003"
+      ],
+      "description": "Xích đu gỗ Tràm dành cho sân vườn, khung chịu lực 200kg, dây xích thép không gỉ. Đã bao gồm đệm ngồi.",
+      "warranty": "24 tháng",
+      "status": "ACTIVE",
+      "ratingAverage": 4.4,
+      "ratingCount": 7,
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-08-18T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1781",
+      "sku": "OUT004",
+      "name": "Chậu Cây Gỗ Teak Vuông Lớn",
+      "slug": "chau-cay-go-teak-vuong-lon",
+      "categoryId": "6a85cdd91413cb55c33f1773",
+      "materialIds": [
+        "6a85cdd91413cb55c33f1778"
+      ],
+      "environment": "OUTDOOR",
+      "room": "GARDEN",
+      "dimensions": {
+        "width": 50,
+        "height": 50,
+        "depth": 50
+      },
+      "weight": 15,
+      "color": "Vàng nâu",
+      "finish": "Teak oil",
+      "price": {
+        "$numberDecimal": "2900000"
+      },
+      "salePrice": null,
+      "images": [
+        "https://placehold.co/800x600/8B6F47/FFF?text=OUT004"
+      ],
+      "description": "Chậu cây vuông gỗ Teak cao cấp, lót nilon chống thấm bên trong. Phù hợp trang trí sảnh, ban công, sân vườn.",
+      "warranty": "24 tháng",
+      "status": "ACTIVE",
+      "ratingAverage": 4.2,
+      "ratingCount": 4,
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-08-18T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1782",
+      "sku": "OUT005",
+      "name": "Bàn Ăn Ngoài Trời Gỗ Acacia 6 Ghế",
+      "slug": "ban-an-ngoai-troi-go-acacia-6-ghe",
+      "categoryId": "6a85cdd91413cb55c33f1773",
+      "materialIds": [
+        "6a85cdd91413cb55c33f1777"
+      ],
+      "environment": "OUTDOOR",
+      "room": "GARDEN",
+      "dimensions": {
+        "width": 200,
+        "height": 75,
+        "depth": 100
+      },
+      "weight": 50,
+      "color": "Nâu ấm",
+      "finish": "Dầu lau tự nhiên",
+      "price": {
+        "$numberDecimal": "15500000"
+      },
+      "salePrice": {
+        "$numberDecimal": "13500000"
+      },
+      "images": [
+        "https://placehold.co/800x600/8B6F47/FFF?text=OUT005"
+      ],
+      "description": "Bộ bàn ăn ngoài trời 6 ghế gỗ Acacia, chịu nước và tia UV. Phù hợp cho sân vườn, sân thượng, quán cafe.",
+      "warranty": "36 tháng",
+      "status": "ACTIVE",
+      "ratingAverage": 4.7,
+      "ratingCount": 13,
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-08-18T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1783",
+      "sku": "EX001",
+      "name": "Bàn Trà Gỗ Sồi Hình Chữ Nhật",
+      "slug": "ban-tra-go-soi-hinh-chu-nhat",
+      "categoryId": "6a85cdd91413cb55c33f176f",
+      "materialIds": [
+        "6a85cdd91413cb55c33f1774"
+      ],
+      "environment": "INDOOR",
+      "room": "LIVING_ROOM",
+      "dimensions": {
+        "width": 120,
+        "height": 45,
+        "depth": 60
+      },
+      "weight": 25,
+      "color": "Nâu tự nhiên",
+      "finish": "Lacquer bóng mờ",
+      "price": {
+        "$numberDecimal": "6200000"
+      },
+      "salePrice": null,
+      "images": [
+        "https://placehold.co/800x600/8B6F47/FFF?text=EX001"
+      ],
+      "description": "Bàn trà gỗ Sồi hình chữ nhật, thiết kế tối giản Bắc Âu, ngăn kéo âm bên hông. Phù hợp phòng khách nhỏ.",
+      "warranty": "24 tháng",
+      "status": "ACTIVE",
+      "ratingAverage": 4.4,
+      "ratingCount": 5,
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-08-18T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1784",
+      "sku": "EX002",
+      "name": "Ghế Văn Phòng Gỗ Óc Chó Bọc Da",
+      "slug": "ghe-van-phong-go-oc-cho-boc-da",
+      "categoryId": "6a85cdd91413cb55c33f1772",
+      "materialIds": [
+        "6a85cdd91413cb55c33f1775"
+      ],
+      "environment": "INDOOR",
+      "room": "OFFICE",
+      "dimensions": {
+        "width": 65,
+        "height": 110,
+        "depth": 65
+      },
+      "weight": 18,
+      "color": "Nâu socola + đen",
+      "finish": "Da PU + gỗ Óc Chó",
+      "price": {
+        "$numberDecimal": "4500000"
+      },
+      "salePrice": {
+        "$numberDecimal": "3950000"
+      },
+      "images": [
+        "https://placehold.co/800x600/8B6F47/FFF?text=EX002"
+      ],
+      "description": "Ghế xoay văn phòng khung gỗ Óc Chó, đệm ngồi bọc da PU cao cấp, tay vịn da, chân thép mạ crom.",
+      "warranty": "12 tháng",
+      "status": "ACTIVE",
+      "ratingAverage": 4.1,
+      "ratingCount": 3,
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-08-18T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1785",
+      "sku": "EX003",
+      "name": "Kệ Sách Gỗ Thông 5 Tầng",
+      "slug": "ke-sach-go-thong-5-tang",
+      "categoryId": "6a85cdd91413cb55c33f1772",
+      "materialIds": [
+        "6a85cdd91413cb55c33f1776"
+      ],
+      "environment": "INDOOR",
+      "room": "OFFICE",
+      "dimensions": {
+        "width": 80,
+        "height": 180,
+        "depth": 30
+      },
+      "weight": 22,
+      "color": "Nâu nhạt",
+      "finish": "Sơn PU mờ",
+      "price": {
+        "$numberDecimal": "3200000"
+      },
+      "salePrice": null,
+      "images": [
+        "https://placehold.co/800x600/8B6F47/FFF?text=EX003"
+      ],
+      "description": "Kệ sách 5 tầng gỗ Thông tự nhiên, chịu lực tốt, phù hợp phòng đọc sách, văn phòng nhỏ.",
+      "warranty": "12 tháng",
+      "status": "ACTIVE",
+      "ratingAverage": 4,
+      "ratingCount": 2,
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-08-18T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1786",
+      "sku": "EX004",
+      "name": "Bàn Ăn Tròn Gỗ Sồi 4 Ghế",
+      "slug": "ban-an-tron-go-soi-4-ghe",
+      "categoryId": "6a85cdd91413cb55c33f1771",
+      "materialIds": [
+        "6a85cdd91413cb55c33f1774"
+      ],
+      "environment": "INDOOR",
+      "room": "DINING_ROOM",
+      "dimensions": {
+        "width": 120,
+        "height": 75,
+        "depth": 120
+      },
+      "weight": 40,
+      "color": "Nâu tự nhiên",
+      "finish": "Lacquer bóng mờ",
+      "price": {
+        "$numberDecimal": "16500000"
+      },
+      "salePrice": null,
+      "images": [
+        "https://placehold.co/800x600/8B6F47/FFF?text=EX004"
+      ],
+      "description": "Bàn ăn tròn 4 ghế gỗ Sồi nguyên khối, phù hợp phòng ăn gia đình nhỏ. Mặt bàn đường kính 120cm.",
+      "warranty": "24 tháng",
+      "status": "ACTIVE",
+      "ratingAverage": 4.6,
+      "ratingCount": 8,
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-08-18T15:38:00.907Z"
+    },
+    {
+      "_id": "6a85cdd91413cb55c33f1787",
+      "sku": "EX005",
+      "name": "Bộ Sofa Gỗ Teak Ngoài Trời 4 Chỗ",
+      "slug": "bo-sofa-go-teak-ngoai-troi-4-cho",
+      "categoryId": "6a85cdd91413cb55c33f1773",
+      "materialIds": [
+        "6a85cdd91413cb55c33f1778"
+      ],
+      "environment": "OUTDOOR",
+      "room": "GARDEN",
+      "dimensions": {
+        "width": 240,
+        "height": 85,
+        "depth": 90
+      },
+      "weight": 75,
+      "color": "Vàng nâu",
+      "finish": "Teak oil",
+      "price": {
+        "$numberDecimal": "36500000"
+      },
+      "salePrice": {
+        "$numberDecimal": "32500000"
+      },
+      "images": [
+        "https://placehold.co/800x600/8B6F47/FFF?text=EX005"
+      ],
+      "description": "Bộ sofa góc 4 chỗ ngoài trời gỗ Teak, kèm đệm mousse chống thấm nước. Hoàn hảo cho patio hoặc sân thượng lớn.",
+      "warranty": "60 tháng",
+      "status": "ACTIVE",
+      "ratingAverage": 4.8,
+      "ratingCount": 16,
+      "createdAt": "2026-07-30T15:38:00.907Z",
+      "updatedAt": "2026-08-18T15:38:00.907Z"
+    }
+  ]
+}
