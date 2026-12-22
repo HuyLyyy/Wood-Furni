@@ -5,12 +5,12 @@
 | Hạng mục | Nội dung |
 |---|---|
 | Đề tài | Xây dựng hệ thống thương mại điện tử đồ gỗ nội thất trong nhà và ngoài trời WOODFURNI |
-| Ngành chuyên ngành | Công nghệ Thông tin |
-| Người thực hiện | Nguyễn Huy |
-| MSSV | ⟨…⟩ |
-| Giảng viên hướng dẫn (GVHD) | ⟨…⟩ |
+| Chuyên ngành | Công nghệ Thông tin |
+| Người thực hiện | Lý Gia Huy |
+| MSSV | 22110147 |
+| Giảng viên hướng dẫn (GVHD) | Th.S Nguyễn Minh Đạo|
 | Giảng viên phản biện (GVPB) | ⟨…⟩ |
-| Thời gian thực hiện | Từ ⟨…⟩ đến ⟨…⟩ (16 tuần) |
+| Thời gian thực hiện | Từ 17/9/2026 đến 21/12/2026 (15 tuần) |
 | Định kỳ báo cáo | 2 tuần / lần (8 đợt) |
 | Kênh báo cáo tuần | Trang Project của Khoa (nộp hàng tuần) |
 
@@ -28,31 +28,29 @@
 
 | Chức năng | Guest | Customer | Admin | Sales | WarehouseStaff |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Xem chi tiết sản phẩm | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Thêm vào giỏ hàng | ❌ | ✅ | ❌ | ❌ | ❌ |
-| Đặt hàng / Mua hàng trực tuyến | ❌ | ✅ | ❌ | ❌ | ❌ |
-| Thanh toán đơn hàng | ❌ | ✅ | ❌ | ❌ | ❌ |
-| Xem thông tin hồ sơ cá nhân | ❌ | ✅ | ❌ | ❌ | ❌ |
-| Cập nhật hồ sơ cá nhân | ❌ | ✅ | ❌ | ❌ | ❌ |
-| Đổi mật khẩu | ❌ | ✅ | ❌ | ❌ | ❌ |
-| Đánh giá sản phẩm (gửi) | ❌ | ✅ | ❌ | ❌ | ❌ |
-| Sửa / xóa đánh giá đã gửi | ❌ | ✅ | ❌ | ❌ | ❌ |
-| **Xem báo cáo doanh thu** | ❌ | ❌ | ✅ | ✅ | ✅ |
+| **Xem chi tiết sản phẩm** | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Thêm vào giỏ hàng** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Đặt hàng / Mua hàng trực tuyến** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Thanh toán đơn hàng** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Xem thông tin hồ sơ cá nhân** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Cập nhật hồ sơ cá nhân** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Đổi mật khẩu** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Đánh giá sản phẩm (gửi)** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Sửa / xóa đánh giá đã gửi** | ❌ | ✅ | ❌ | ❌ | ❌ |
 | **CRUD sản phẩm** | ❌ | ❌ | ✅ | ❌ | ❌ |
 | **CRUD danh mục** | ❌ | ❌ | ✅ | ❌ | ❌ |
 | **CRUD khuyến mãi** (thêm / sửa / xóa / tắt mã) | ❌ | ❌ | ✅ | ❌ | ❌ |
 | **Xem tồn kho + tăng/giảm tồn** | ❌ | ❌ | ✅ | ❌ | ✅ |
 | **Xem / xóa chi tiết khách hàng** | ❌ | ❌ | ✅ | ❌ | ❌ |
 | **Chuẩn bị đơn hàng** | ❌ | ❌ | ✅ | ❌ | ✅ |
-| **Hoàn tất đơn hàng** | ❌ | ❌ | ✅ | ❌ | ❌ |
+| **Hoàn tất đơn hàng** | ❌ | ❌ | ✅ | ❌ | ✅ |
 | **Thay đổi trạng thái đơn hàng** | ❌ | ❌ | ✅ | ✅ | ❌ |
 | **Xem đánh giá sản phẩm** | ❌ | ✅ | ✅ | ❌ | ❌ |
 | **Xem Dashboard** | ❌ | ❌ | ✅ | ✅ | ✅ |
 | **Đặt chuyến xe cho đơn hàng** | ❌ | ❌ | ✅ | ❌ | ✅ |
 | **In phiếu nhập kho / giảm tồn** | ❌ | ❌ | ✅ | ❌ | ✅ |
-| **In phiếu giao hàng / biên nhận thanh toán** | ❌ | ❌ | ✅ | ❌ | ✅ |
-| **Quản lý lý do tăng/giảm tồn + upload minh chứng** | ❌ | ❌ | ❌ | ❌ | ✅ |
-| **Thêm ghi chú khi khách đặt hàng** | ❌ | ❌ | ✅ | ✅ | ✅ |
+| **In phiếu giao hàng / biên nhận thanh toán** | ❌ | ❌ | ✅ | ✅ | ✅ |
+| **Quản lý lý do tăng/giảm tồn + upload minh chứng** | ❌ | ❌ | ✅ | ❌ | ✅ |
 
 ## 4. Bảng theo dõi 8 đợt
 
@@ -64,8 +62,8 @@
 | **Đợt 4** | Tuần 7 – 8 | **Báo cáo công việc tuần 7:**<br/>• Đã viết file nhật ký sử dụng AI ( từ ngày 19/8/2026 - 01/10/2026) nhưng vẫn còn một ít Prompt thiếu sót trong quá trình sử dụng.<br/>• Đã chỉnh sửa laijbieen bản thu nhận cho biên bản dễ nhìn.<br/>**Báo cáo tuần 8:**<br/>• Cập nhật thêm các lược đồ trong file SRS_SDD.MD.<br/>• Chỉnh sửa bản cam kết theo yêu cầu.<br/>• Chỉnh sửa báo cáo Word. | | | | ☐ |
 | **Đợt 5** | Tuần 9 – 10 | **Báo cáo tuần 9:**<br/>• Hoàn chỉnh file SRS_SDD.MD.<br/>• Hoàn thành file Mục tiêu của đề tài.<br/>• Hoàn thành file Phạm vi thực hiện của đề tài.<br/>• Hoàn thành bảng phân công công việc theo từng thành viên.<br/>**Báo cáo tuần 10:**<br/>• Chỉnh sửa lại biểu đồ cột 12 tháng trong trang admin.<br/>• Hoàn thành file mục tiêu của đề tài.<br/>• Hoàn tất bảng cam kết sản phẩm.<br/>• Chỉnh sửa file phạm vi của đề tài. | | | | ☐ |
 | **Đợt 6** | Tuần 11 – 12 | **Báo cáo tuần 11:**<br/>• Đã nộp mục phạm vi thực hiện đề tài ( Sửa lại file theo yêu cầu).<br/>**Báo cáo tuần 12:**<br/>• Chỉnh sửa lỗi ngày trong đơn hiển thị của trang khách hàng.<br/>• Chỉnh lỗi không thể tải file excel trong điều chỉnh tồn kho.<br/>• Làm các mục báo cáo và nội dung cần nộp. | | | | ☐ |
-| **Đợt 7** | Tuần 13 – 14 | **Báo cáo tuần 13:**<br/>• Chỉnh sửa lại mục khách hàng ( hiện thị đúng số tiền khách hàng đã đặt).<br/>• Chỉnh sửa trạng thái đơn giao thất bại trong phần chuyến xe.<br/>• Chỉnh sửa phần hoãn giao bị lỗi hiển thị trong chuyến xe.<br/>• Chỉnh sửa lại nút Publish và Unpublish trong mục sản phẩm. | | | | ☐ |
-| **Đợt 8** | Tuần 15 – 16 |  | | | | ☐ |
+| **Đợt 7** | Tuần 13 – 14 | **Báo cáo tuần 13:**<br/>• Chỉnh sửa lại mục khách hàng ( hiện thị đúng số tiền khách hàng đã đặt).<br/>• Chỉnh sửa trạng thái đơn giao thất bại trong phần chuyến xe.<br/>• Chỉnh sửa phần hoãn giao bị lỗi hiển thị trong chuyến xe.<br/>• Chỉnh sửa lại nút Publish và Unpublish trong mục sản phẩm.<br/><br/>**Báo cáo tuần 14:**<br/>• Báo cáo trực tiếp với GVHD.<br/>• Ghi chú các chỉnh sửa theo yêu cầu của GVHD. | | | | ☐ |
+| **Đợt 8** | Tuần 15 | **Báo cáo tuần 15:**<br/>• Chỉnh sửa nội dung đã báo cáo trực tiếp với GVHD bao gồm:<br/>  - Chỉnh sửa hệ thống tiếng anh thành tiếng việt.<br/>  - Bỏ ô chọn cả hai ở bộ lọc môi trường tìm kiếm sản phẩm.<br/>  - Đổi ô tick tôi đã đọc và đồng ý chính sách lên trên nút gửi mã xác nhận ở phần đăng ký.<br/>  - Bỏ chức năng không liên lạc được.<br/>  - Trong nút thanh toán thay đổi ô tick đọc và đồng ý chính sách thành tự động tick ô.<br/>  - Chỉnh sửa cột khách hàng. | | | | ☐ |
 
 ## 5. Bảng chỉ số theo dõi tổng hợp (KPI đồ án)
 
@@ -104,35 +102,34 @@
 
 | Tuần | Ngày nộp | Nội dung báo cáo tuần | File đính kèm | GVHD phản hồi |
 |---|---|---|---|---|
-| 1 | ⟨…⟩ | Khởi tạo dự án, xác định 5 Actor, đăng nhập Gmail | Báo cáo tuần 1.pdf | ☐ |
-| 2 | ⟨…⟩ | Hoàn thành các chức năng Customer (xem chi tiết, giỏ, đặt, mua) + phân quyền Admin/Sales/Warehouse | Báo cáo tuần 2.pdf | ☐ |
-| 3 | ⟨…⟩ | Viết nhật ký AI, chỉnh biên bản thu nhận, đổi mật khẩu, xem/cập nhật hồ sơ | Báo cáo tuần 3.pdf | ☐ |
-| 4 | ⟨…⟩ | Phân trang sản phẩm, gợi ý liên quan, sửa/xóa đánh giá, biểu đồ top 10, mã giảm giá (tắt mã), footer, đặt chuyến xe, in phiếu, lý do tăng/giảm tồn + upload minh chứng, ghi chú đơn, biểu đồ hoạt động, nâng cấp biểu đồ doanh thu theo tháng/năm, in phiếu giao hàng + biên nhận | Báo cáo tuần 4.pdf | ☐ |
-| 5 | ⟨…⟩ | | Báo cáo tuần 5.pdf | ☐ |
-| 6 | ⟨…⟩ | | Báo cáo tuần 6.pdf | ☐ |
-| 7 | ⟨…⟩ | | Báo cáo tuần 7.pdf | ☐ |
-| 8 | ⟨…⟩ | | Báo cáo tuần 8.pdf | ☐ |
-| 9 | ⟨…⟩ | | Báo cáo tuần 9.pdf | ☐ |
-| 10 | ⟨…⟩ | | Báo cáo tuần 10.pdf | ☐ |
-| 11 | ⟨…⟩ | | Báo cáo tuần 11.pdf | ☐ |
-| 12 | ⟨…⟩ | | Báo cáo tuần 12.pdf | ☐ |
-| 13 | ⟨…⟩ | | Báo cáo tuần 13.pdf | ☐ |
-| 14 | ⟨…⟩ | | Báo cáo tuần 14.pdf | ☐ |
-| 15 | ⟨…⟩ | | Báo cáo tuần 15.pdf | ☐ |
-| 16 | ⟨…⟩ | | Báo cáo tuần 16.pdf | ☐ |
+| 1 | ⟨…⟩ | Khởi tạo dự án, xác định 5 Actor, đăng nhập Gmail | | ☐ |
+| 2 | ⟨…⟩ | Hoàn thành các chức năng Customer (xem chi tiết, giỏ, đặt, mua) + phân quyền Admin/Sales/Warehouse || ☐ |
+| 3 | ⟨…⟩ | Viết nhật ký AI, chỉnh biên bản thu nhận, đổi mật khẩu, xem/cập nhật hồ sơ | | ☐ |
+| 4 | ⟨…⟩ | Phân trang sản phẩm, gợi ý liên quan, sửa/xóa đánh giá, biểu đồ top 10, mã giảm giá (tắt mã), footer, đặt chuyến xe, in phiếu, lý do tăng/giảm tồn + upload minh chứng, ghi chú đơn, biểu đồ hoạt động, nâng cấp biểu đồ doanh thu theo tháng/năm, in phiếu giao hàng + biên nhận | | ☐ |
+| 5 | ⟨…⟩ | Hoàn chỉnh file SRS_SDD.MD; hoàn thành các file Mục tiêu, Phạm vi thực hiện và bảng phân công công việc theo thành viên | | ☐ |
+| 6 | ⟨…⟩ | Chỉnh sửa biểu đồ cột 12 tháng trong trang admin; hoàn thành mục tiêu đề tài; hoàn tất bảng cam kết sản phẩm; chỉnh sửa file phạm vi đề tài | | ☐ |
+| 7 | ⟨…⟩ | Chỉnh sửa mục khách hàng (hiển thị đúng số tiền đã đặt); chỉnh sửa trạng thái đơn giao thất bại và lỗi hiển thị hoãn giao trong chuyến xe; chỉnh sửa nút Publish/Unpublish trong mục sản phẩm | Báo cáo tuần 7.pdf | ☐ |
+| 8 | ⟨…⟩ | Cập nhật thêm các lược đồ trong SRS_SDD.MD; chỉnh sửa bản cam kết theo yêu cầu; chỉnh sửa báo cáo Word | | ☐ |
+| 9 | ⟨…⟩ | Hoàn chỉnh file SRS_SDD.MD; hoàn thành Mục tiêu đề tài, Phạm vi thực hiện đề tài và bảng phân công công việc theo từng thành viên | | ☐ |
+| 10 | ⟨…⟩ | Chỉnh sửa lại biểu đồ cột 12 tháng trong trang admin; hoàn thành mục tiêu đề tài; hoàn tất bảng cam kết sản phẩm; chỉnh sửa file phạm vi đề tài | | ☐ |
+| 11 | ⟨…⟩ | Nộp mục phạm vi thực hiện đề tài (sửa lại file theo yêu cầu) | | ☐ |
+| 12 | ⟨…⟩ | Chỉnh sửa lỗi ngày hiển thị trong đơn hàng trang khách hàng; sửa lỗi không tải được file Excel trong điều chỉnh tồn kho; làm các mục báo cáo và nội dung cần nộp | | ☐ |
+| 13 | ⟨…⟩ | Chỉnh sửa mục khách hàng (hiển thị đúng số tiền đã đặt); chỉnh sửa trạng thái đơn giao thất bại và lỗi hiển thị hoãn giao trong chuyến xe; chỉnh sửa nút Publish/Unpublish trong mục sản phẩm | | ☐ |
+| 14 | ⟨…⟩ | Báo cáo trực tiếp với GVHD; ghi chú các chỉnh sửa theo yêu cầu của GVHD | | ☐ |
+| 15 | ⟨…⟩ | Chỉnh sửa theo yêu cầu GVHD: đổi hệ thống tiếng Anh sang tiếng Việt; bỏ ô chọn "Cả hai" ở bộ lọc môi trường tìm kiếm sản phẩm; di chuyển ô tick "Tôi đã đọc và đồng ý chính sách" lên trên nút gửi mã xác nhận trong đăng ký; bỏ chức năng "Không liên lạc được"; tự động tick ô đồng ý chính sách trong nút thanh toán; chỉnh sửa cột khách hàng | | ☐ |
 
 ## 8. Lịch họp GVHD định kỳ
 
-| Buổi | Ngày | Nội dung họp | Ghi nhận của GVHD | Chữ ký GVHD |
-|---|---|---|---|---|
-| 1 | ⟨…⟩ | Khảo sát, chốt đề tài, 5 Actor, đăng nhập Gmail | | ☐ |
-| 2 | ⟨…⟩ | Demo trang web + 3 nhóm quyền Admin/Sales/Warehouse | | ☐ |
-| 3 | ⟨…⟩ | Nhật ký AI, hồ sơ khách hàng, phân trang, gợi ý, đánh giá, khuyến mãi, biểu đồ, đặt chuyến xe, in phiếu, lý do tồn kho, ghi chú đơn, biểu đồ doanh thu theo tháng/năm | | ☐ |
-| 4 | ⟨…⟩ | | | ☐ |
-| 5 | ⟨…⟩ | | | ☐ |
-| 6 | ⟨…⟩ | | | ☐ |
-| 7 | ⟨…⟩ | | | ☐ |
-| 8 | ⟨…⟩ | | | ☐ |
+| Buổi | Tuần tương ứng | Ngày | Nội dung họp | Ghi nhận của GVHD | Chữ ký GVHD |
+|---|---|---|---|---|---|
+| 1 | Tuần 1 – 2 | 17/9/2026 - 24/9/2026 | Khảo sát, chốt đề tài, 5 Actor, đăng nhập Gmail; hoàn thành trang web TMĐT (xem chi tiết, giỏ hàng, đặt/mua hàng) và phân quyền Admin/Sales/Warehouse | | ☐ |
+| 2 | Tuần 3 – 4 | 1/10/2026 - 9/10/2026 | Demo trang web + 3 nhóm quyền Admin/Sales/Warehouse; nghiệm thu nhật ký AI, hồ sơ khách hàng, đổi mật khẩu, phân trang, gợi ý, sửa/xóa đánh giá, khuyến mãi, biểu đồ top 10 và doanh thu theo tháng/năm, đặt chuyến xe, in phiếu, lý do tồn kho, ghi chú đơn | | ☐ |
+| 3 | Tuần 5 – 6 | 15/10/2026 - 21/10/2026 | Báo cáo tuần 5–6: hoàn chỉnh SRS_SDD.MD, mục tiêu, phạm vi thực hiện, bảng phân công; chỉnh sửa biểu đồ cột doanh thu trên trang admin; hoàn tất bảng cam kết sản phẩm | | ☐ |
+| 4 | Tuần 7 – 8 | 29/10/2026 - 6/11/2026 | Báo cáo tuần 7–8: cập nhật lược đồ trong SRS_SDD.MD; chỉnh sửa bản cam kết theo yêu cầu; chỉnh sửa báo cáo Word | | ☐ |
+| 5 | Tuần 9 – 10 | 12/11/2026 - 20/11/2026 | Báo cáo tuần 9–10: hoàn chỉnh SRS_SDD.MD, mục tiêu, phạm vi đề tài; chỉnh sửa biểu đồ cột 12 tháng; hoàn tất bảng cam kết sản phẩm | | ☐ |
+| 6 | Tuần 11 – 12 | 30/11/26 - 4/12/26 | Báo cáo tuần 11–12: nộp lại phạm vi thực hiện đề tài theo yêu cầu; sửa lỗi ngày hiển thị trong đơn, lỗi tải file Excel điều chỉnh tồn kho; hoàn thiện các mục báo cáo và nội dung nộp | | ☐ |
+| 7 | Tuần 13 – 14 | 14/12/26 - 18/12/26 | Báo cáo tuần 13–14: chỉnh sửa mục khách hàng (số tiền đã đặt), trạng thái giao thất bại và hoãn giao trong chuyến xe, nút Publish/Unpublish; báo cáo trực tiếp với GVHD và ghi chú các chỉnh sửa theo yêu cầu | | ☐ |
+| 8 | Tuần 15 | 21/12/26 | Báo cáo tuần 15: chỉnh sửa theo yêu cầu GVHD (đổi hệ thống sang tiếng Việt, bỏ ô "Cả hai" ở bộ lọc môi trường, di chuyển ô tick chính sách trong đăng ký, bỏ chức năng "Không liên lạc được", tự động tick ô đồng ý khi thanh toán, chỉnh sửa cột khách hàng) | | ☐ |
 
 ## 9. Xác nhận cuối cùng
 
