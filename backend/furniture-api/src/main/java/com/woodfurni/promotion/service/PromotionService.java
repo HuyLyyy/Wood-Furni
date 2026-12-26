@@ -10,6 +10,7 @@ import com.woodfurni.promotion.enums.PromotionType;
 import com.woodfurni.promotion.model.Promotion;
 import com.woodfurni.promotion.repository.PromotionRepository;
 import lombok.RequiredArgsConstructor;
+import org.bson.Document;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -131,17 +132,38 @@ public class PromotionService {
     }
 
     /**
-     * Increment usage count for a promotion.
+     * Increment usage count for a promotion, enforcing usageLimit atomically.
      * Called by OrderService when an order is successfully placed.
-     * Uses atomic findAndModify to prevent race conditions.
+     * The query includes:
+     *   - usageLimit does not exist / is null, OR usedCount < usageLimit
+     *   - usedCount is null or < usageLimit (already covered by the $expr below)
+     * so concurrent checkouts can never exceed the voucher's usage limit
+     * (no TOCTOU between validateAndCalculate and incrementUsage).
      */
     public void incrementUsage(String code) {
-        Query query = new Query(Criteria.where("code").is(code.trim().toUpperCase()));
+        if (code == null || code.trim().isEmpty()) {
+            throw new EntityNotFoundException("Không tìm thấy khuyến mãi: " + code);
+        }
+        String normalizedCode = code.trim().toUpperCase();
+        Query query = new Query(Criteria.where("code").is(normalizedCode)
+                .and("$expr").is(new Document("$or", List.of(
+                        new Document("$eq", List.of(new Document("$type", "$usageLimit"), "missing")),
+                        new Document("$eq", List.of(new Document("$type", "$usageLimit"), "null")),
+                        new Document("$lt", List.of(
+                                new Document("$ifNull", List.of("$usedCount", 0)),
+                                "$usageLimit"))))));
         Update update = new Update().inc("usedCount", 1);
 
         Promotion result = mongoTemplate.findAndModify(query, update, Promotion.class);
 
         if (result == null) {
+            // Distinguish "voucher exhausted" from "voucher not found" for a clear message.
+            Promotion existing = promotionRepository.findByCodeIgnoreCase(normalizedCode).orElse(null);
+            if (existing != null && existing.getUsageLimit() != null
+                    && existing.getUsedCount() != null
+                    && existing.getUsedCount() >= existing.getUsageLimit()) {
+                throw new IllegalStateException("Mã khuyến mãi đã hết lượt sử dụng: " + code);
+            }
             throw new EntityNotFoundException("Không tìm thấy khuyến mãi: " + code);
         }
     }

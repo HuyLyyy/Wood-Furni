@@ -285,9 +285,13 @@ class PromotionServiceTest {
 
         assertDoesNotThrow(() -> promotionService.incrementUsage(CODE));
 
-        // Verify the update was an $inc on usedCount
+        // Verify the update was an $inc on usedCount AND the query guards usageLimit atomically
+        ArgumentCaptor<Query> queryCaptor = ArgumentCaptor.forClass(Query.class);
         ArgumentCaptor<Update> captor = ArgumentCaptor.forClass(Update.class);
-        verify(mongoTemplate).findAndModify(any(Query.class), captor.capture(), eq(Promotion.class));
+        verify(mongoTemplate).findAndModify(queryCaptor.capture(), captor.capture(), eq(Promotion.class));
+        String queryJson = queryCaptor.getValue().getQueryObject().toJson();
+        assertTrue(queryJson.contains("usageLimit"), "query must enforce usageLimit atomically: " + queryJson);
+        assertTrue(queryJson.contains("$expr"), "query must use $expr: " + queryJson);
         String updateJson = captor.getValue().getUpdateObject().toJson();
         assertTrue(updateJson.contains("usedCount"));
     }

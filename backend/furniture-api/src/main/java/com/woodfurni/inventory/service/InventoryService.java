@@ -17,7 +17,9 @@ import com.woodfurni.common.PageResponse;
 import com.woodfurni.notification.client.NotificationClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.bson.Document;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -221,18 +223,28 @@ public class InventoryService {
     }
 
     /**
-     * List low-stock items (quantityOnHand <= lowStockThreshold).
+     * List low-stock items (quantityOnHand <= the product's own lowStockThreshold).
+     * Uses $expr so each document is compared against its own threshold,
+     * falling back to DEFAULT_LOW_STOCK_THRESHOLD when the field is absent.
      */
     public PageResponse<InventoryResponse> getLowStock(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
-        Page<Inventory> inventoryPage = inventoryRepository.findAllByQuantityOnHandLessThanEqual(5, pageable);
+        Document lowStockExpr = new Document("$lte", List.of(
+                "$quantityOnHand",
+                new Document("$ifNull", List.of("$lowStockThreshold", DEFAULT_LOW_STOCK_THRESHOLD))));
+        Query query = Query.query(Criteria.where("$expr").is(lowStockExpr)).with(pageable);
+        List<Inventory> content = mongoTemplate.find(query, Inventory.class);
+        long total = mongoTemplate.count(Query.query(Criteria.where("$expr").is(lowStockExpr)), Inventory.class);
+        Page<Inventory> inventoryPage = new PageImpl<>(content, pageable, total);
         return buildPageResponse(inventoryPage, pageable);
     }
 
     /**
-     * Reserve stock for an order.
-     * Atomically increments quantityReserved if sufficient available stock exists.
-     * Auto-initializes inventory record if missing (treats as 0 on-hand → insufficient stock).
+     * Reserve stock for an order with a SINGLE atomic compare-and-swap.
+     * The availability check (quantityOnHand - quantityReserved >= qty) is part
+     * of the MongoDB query, so two concurrent checkouts for the last item can
+     * never both succeed (no TOCTOU race). Auto-initializes inventory record if
+     * missing (treats as 0 on-hand → insufficient stock).
      *
      * @throws InsufficientStockException if available < qty
      */
@@ -241,25 +253,29 @@ public class InventoryService {
             throw new IllegalArgumentException("Số lượng giữ chỗ phải lớn hơn 0");
         }
 
-        Query checkQuery = new Query(Criteria.where("productId").is(productId));
-        Inventory current = mongoTemplate.findOne(checkQuery, Inventory.class);
-        if (current == null) {
-            // Auto-initialize: product exists but has no inventory record.
-            // Treat as 0 on-hand → insufficient stock.
-            throw new InsufficientStockException(productId, qty, 0);
-        }
-
-        if (current.getQuantityOnHand() - current.getQuantityReserved() < qty) {
-            throw new InsufficientStockException(productId, qty, current.getQuantityOnHand() - current.getQuantityReserved());
-        }
-
-        Query reserveQuery = new Query(Criteria.where("productId").is(productId));
+        // Atomic guard: only match when onHand - reserved >= qty.
+        // Using $expr avoids relying on a separate read-then-write (TOCTOU).
+        Query reserveQuery = new Query(Criteria.where("productId").is(productId)
+                .and("$expr").is(new Document("$gte", List.of(
+                        new Document("$subtract", List.of("$quantityOnHand", "$quantityReserved")),
+                        qty))));
         Update update = new Update().inc("quantityReserved", qty);
-        Inventory result = mongoTemplate.findAndModify(reserveQuery, update, Inventory.class);
 
-        if (result == null) {
+        Inventory result = mongoTemplate.findAndModify(reserveQuery, update, Inventory.class);
+        if (result != null) {
+            return;
+        }
+
+        // No atomic match: either the record is missing or available < qty.
+        // Read once purely to build an accurate exception message.
+        Inventory current = mongoTemplate.findOne(
+                new Query(Criteria.where("productId").is(productId)), Inventory.class);
+        if (current == null) {
             throw new InsufficientStockException(productId, qty, 0);
         }
+        throw new InsufficientStockException(
+                productId, qty,
+                Math.max(0, current.getQuantityOnHand() - current.getQuantityReserved()));
     }
 
     /**
@@ -291,14 +307,8 @@ public class InventoryService {
             throw new IllegalArgumentException("Số lượng giải phóng phải lớn hơn 0");
         }
 
-        Query checkQuery = new Query(Criteria.where("productId").is(productId));
-        Inventory current = mongoTemplate.findOne(checkQuery, Inventory.class);
-        if (current == null || current.getQuantityReserved() < qty) {
-            throw new InsufficientStockException(
-                    "Không thể giải phóng " + qty + " đơn vị cho sản phẩm " + productId +
-                    ": số lượng đã giữ chỗ không đủ");
-        }
-
+        // Single atomic compare-and-swap: no pre-read, so concurrent releases
+        // cannot race between checking and decrementing.
         Query query = new Query(Criteria.where("productId").is(productId)
                 .and("quantityReserved").gte(qty));
 
@@ -321,14 +331,8 @@ public class InventoryService {
             throw new IllegalArgumentException("Số lượng xác nhận xuất kho phải lớn hơn 0");
         }
 
-        Query checkQuery = new Query(Criteria.where("productId").is(productId));
-        Inventory current = mongoTemplate.findOne(checkQuery, Inventory.class);
-        if (current == null || current.getQuantityReserved() < qty) {
-            throw new InsufficientStockException(
-                    "Không thể xuất " + qty + " đơn vị cho sản phẩm " + productId +
-                    ": số lượng đã giữ chỗ không đủ");
-        }
-
+        // Single atomic compare-and-swap on quantityReserved (and implicitly
+        // quantityOnHand >= 0 because reserved <= onHand is maintained by reserve()).
         Query query = new Query(Criteria.where("productId").is(productId)
                 .and("quantityReserved").gte(qty));
 

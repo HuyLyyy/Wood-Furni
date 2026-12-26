@@ -1,7 +1,6 @@
 package com.woodfurni.inventory.service;
 
 import com.woodfurni.catalog.product.repository.ProductRepository;
-import com.woodfurni.common.EntityNotFoundException;
 import com.woodfurni.inventory.exception.InsufficientStockException;
 import com.woodfurni.inventory.model.Inventory;
 import com.woodfurni.inventory.repository.InventoryRepository;
@@ -17,6 +16,7 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -27,11 +27,12 @@ import static org.mockito.Mockito.*;
 /**
  * Unit tests for InventoryService — stock lifecycle operations.
  *
- * Covers DoD:
- *   - TC-INV-01: reserve(available=10, qty=2) → quantityReserved += 2
- *   - TC-INV-02: reserve(available=1, qty=3) → throw InsufficientStockException
- *   - TC-INV-03: release đúng số lượng → quantityReserved -= qty
- *   - TC-INV-04: commit → giảm cả quantityOnHand + quantityReserved
+ * Verifies atomic compare-and-swap semantics (no TOCTOU read-then-write):
+ *   - TC-INV-01: reserve succeeds only when the atomic query guards availability
+ *   - TC-INV-02: reserve rejects insufficient / missing stock without modifying
+ *   - TC-INV-03: release uses atomic quantityReserved >= qty guard
+ *   - TC-INV-04: commit atomically deducts both onHand and reserved
+ *   - TC-INV-07: getLowStock compares against each product's lowStockThreshold
  */
 @ExtendWith(MockitoExtension.class)
 class InventoryServiceTest {
@@ -56,35 +57,39 @@ class InventoryServiceTest {
     }
 
     // ============================================================
-    // TC-INV-01 — reserve thành công
-    // findAndModify trả Inventory SAU KHI update (với reserved tăng)
+    // TC-INV-01 — reserve thành công (atomic guard)
     // ============================================================
     @Test
-    @DisplayName("reserve(available=10, qty=2) - quantityReserved tăng đúng 2 đơn vị")
+    @DisplayName("reserve(available=10, qty=2) - atomic findAndModify với điều kiện tồn khả dụng")
     void reserve_AvailableStock_Succeeds() {
-        // Precondition check (findOne for Inventory existence) returns existing stock.
-        when(mongoTemplate.findOne(any(Query.class), eq(Inventory.class)))
-                .thenReturn(inv(10, 0));
-        // findAndModify trả inventory sau khi đã tăng reserved → quantityReserved=2
-        Inventory afterReserve = inv(10, 2);
         when(mongoTemplate.findAndModify(any(Query.class), any(Update.class), eq(Inventory.class)))
-                .thenReturn(afterReserve);
+                .thenReturn(inv(10, 2));
 
         assertDoesNotThrow(() -> inventoryService.reserve(PRODUCT_ID, 2));
 
-        verify(mongoTemplate).findAndModify(any(Query.class), any(Update.class), eq(Inventory.class));
+        ArgumentCaptor<Query> queryCaptor = ArgumentCaptor.forClass(Query.class);
+        ArgumentCaptor<Update> updateCaptor = ArgumentCaptor.forClass(Update.class);
+        verify(mongoTemplate).findAndModify(queryCaptor.capture(), updateCaptor.capture(), eq(Inventory.class));
+        String queryJson = queryCaptor.getValue().getQueryObject().toJson();
+        assertTrue(queryJson.contains("productId"), "query must filter by productId");
+        assertTrue(queryJson.contains("$expr") && queryJson.contains("quantityOnHand")
+                && queryJson.contains("quantityReserved"),
+                "availability guard must be inside the atomic query: " + queryJson);
+        assertTrue(updateCaptor.getValue().getUpdateObject().toJson().contains("quantityReserved"));
+        // No pre-read: TOCTOU eliminated.
+        verify(mongoTemplate, never()).findOne(any(Query.class), eq(Inventory.class));
         verify(notificationClient, never()).notifyLowStock(any(), any(), anyInt(), anyInt());
     }
 
     // ============================================================
-    // TC-INV-02 — reserve vượt tồn kho
-    // findOne kiểm tra available trước → trả inventory hiện tại (available=1)
-    // → ném InsufficientStockException
+    // TC-INV-02 — reserve vượt tồn kho (atomic query không match)
     // ============================================================
     @Test
-    @DisplayName("reserve(available=1, qty=3) - throw InsufficientStockException, không modify")
+    @DisplayName("reserve(available=1, qty=3) - atomic query không match, throw InsufficientStockException")
     void reserve_ExceedsAvailable_ThrowsAndNoModification() {
-        // available = 1 (onHand=1, reserved=0)
+        when(mongoTemplate.findAndModify(any(Query.class), any(Update.class), eq(Inventory.class)))
+                .thenReturn(null);
+        // Only read AFTER failed atomic update, to report accurate remaining stock.
         when(mongoTemplate.findOne(any(Query.class), eq(Inventory.class)))
                 .thenReturn(inv(1, 0));
 
@@ -94,57 +99,51 @@ class InventoryServiceTest {
         );
         assertNotNull(ex.getMessage());
 
-        // No findAndModify called at all
-        verify(mongoTemplate, never())
-                .findAndModify(any(Query.class), any(Update.class), eq(Inventory.class));
+        ArgumentCaptor<Query> queryCaptor = ArgumentCaptor.forClass(Query.class);
+        verify(mongoTemplate).findAndModify(queryCaptor.capture(), any(Update.class), eq(Inventory.class));
+        assertTrue(queryCaptor.getValue().getQueryObject().toJson().contains("$expr"));
     }
 
     // ============================================================
     // TC-INV-02b — inventory record không tồn tại
     // ============================================================
     @Test
-    @DisplayName("reserve khi inventory record chưa có - throw EntityNotFoundException")
+    @DisplayName("reserve khi inventory record chưa có - throw InsufficientStockException")
     void reserve_InventoryRecordMissing_ThrowsEntityNotFound() {
+        when(mongoTemplate.findAndModify(any(Query.class), any(Update.class), eq(Inventory.class)))
+                .thenReturn(null);
         when(mongoTemplate.findOne(any(Query.class), eq(Inventory.class)))
                 .thenReturn(null);
 
         assertThrows(InsufficientStockException.class,
                 () -> inventoryService.reserve(PRODUCT_ID, 1));
-
-        verify(mongoTemplate, never())
-                .findAndModify(any(Query.class), any(Update.class), eq(Inventory.class));
     }
 
     // ============================================================
     // TC-INV-03 — release đúng số lượng
-    // findAndModify trả inventory sau khi reserved giảm
     // ============================================================
     @Test
-    @DisplayName("release(reserved=5, qty=2) - quantityReserved giảm 2, không throw")
+    @DisplayName("release(reserved=5, qty=2) - atomic query có quantityReserved >= 2")
     void release_ValidAmount_Succeeds() {
-        when(mongoTemplate.findOne(any(Query.class), eq(Inventory.class)))
-                .thenReturn(inv(10, 5));
         when(mongoTemplate.findAndModify(any(Query.class), any(Update.class), eq(Inventory.class)))
-                .thenReturn(inv(10, 3)); // sau release: reserved = 5 - 2 = 3
+                .thenReturn(inv(10, 3));
 
         assertDoesNotThrow(() -> inventoryService.release(PRODUCT_ID, 2));
 
-        // Verify Update contains decrement
+        ArgumentCaptor<Query> queryCaptor = ArgumentCaptor.forClass(Query.class);
         ArgumentCaptor<Update> captor = ArgumentCaptor.forClass(Update.class);
-        verify(mongoTemplate).findAndModify(any(Query.class), captor.capture(), eq(Inventory.class));
-        String updateJson = captor.getValue().getUpdateObject().toJson();
-        assertTrue(updateJson.contains("quantityReserved"));
+        verify(mongoTemplate).findAndModify(queryCaptor.capture(), captor.capture(), eq(Inventory.class));
+        assertTrue(queryCaptor.getValue().getQueryObject().toJson().contains("quantityReserved"));
+        assertTrue(captor.getValue().getUpdateObject().toJson().contains("quantityReserved"));
+        verify(mongoTemplate, never()).findOne(any(Query.class), eq(Inventory.class));
     }
 
     // ============================================================
     // TC-INV-03b — release khi không đủ reserved
-    // findAndModify trả null (query không match) → throw InsufficientStockException
     // ============================================================
     @Test
     @DisplayName("release(reserved=2, qty=5) - findAndModify trả null, throw InsufficientStockException")
     void release_ExceedsReserved_Throws() {
-        when(mongoTemplate.findOne(any(Query.class), eq(Inventory.class)))
-                .thenReturn(inv(10, 5)); // precheck passes; atomic query fails (race)
         when(mongoTemplate.findAndModify(any(Query.class), any(Update.class), eq(Inventory.class)))
                 .thenReturn(null);
 
@@ -161,30 +160,29 @@ class InventoryServiceTest {
     @Test
     @DisplayName("commit(qty=2) - Update chứa cả quantityOnHand và quantityReserved decrement")
     void commit_DeductsBothOnHandAndReserved() {
-        when(mongoTemplate.findOne(any(Query.class), eq(Inventory.class)))
-                .thenReturn(inv(10, 2));
         when(mongoTemplate.findAndModify(any(Query.class), any(Update.class), eq(Inventory.class)))
-                .thenReturn(inv(8, 0)); // sau commit: onHand=8, reserved=0
+                .thenReturn(inv(8, 0));
 
         assertDoesNotThrow(() -> inventoryService.commit(PRODUCT_ID, 2));
 
+        ArgumentCaptor<Query> queryCaptor = ArgumentCaptor.forClass(Query.class);
         ArgumentCaptor<Update> captor = ArgumentCaptor.forClass(Update.class);
-        verify(mongoTemplate).findAndModify(any(Query.class), captor.capture(), eq(Inventory.class));
+        verify(mongoTemplate).findAndModify(queryCaptor.capture(), captor.capture(), eq(Inventory.class));
+        assertTrue(queryCaptor.getValue().getQueryObject().toJson().contains("quantityReserved"));
         String updateJson = captor.getValue().getUpdateObject().toJson();
         assertTrue(updateJson.contains("quantityOnHand"));
         assertTrue(updateJson.contains("quantityReserved"));
+        verify(mongoTemplate, never()).findOne(any(Query.class), eq(Inventory.class));
     }
 
     @Test
     void commit_DoesNotRepublishDraftOrDiscontinuedProducts() {
-        for (var status : java.util.List.of(
+        for (var status : List.of(
                 com.woodfurni.catalog.product.enums.ProductStatus.DRAFT,
                 com.woodfurni.catalog.product.enums.ProductStatus.DISCONTINUED)) {
             var product = com.woodfurni.catalog.product.model.Product.builder()
                     .id(PRODUCT_ID).status(status).build();
             when(productRepository.findById(PRODUCT_ID)).thenReturn(Optional.of(product));
-            when(mongoTemplate.findOne(any(Query.class), eq(Inventory.class)))
-                    .thenReturn(inv(10, 2), inv(2, 1));
             when(mongoTemplate.findAndModify(any(Query.class), any(Update.class), eq(Inventory.class)))
                     .thenReturn(inv(8, 0), inv(0, 0));
 
@@ -202,8 +200,6 @@ class InventoryServiceTest {
     @Test
     @DisplayName("commit khi reserved < qty - findAndModify trả null, throw InsufficientStockException")
     void commit_InsufficientReserved_Throws() {
-        when(mongoTemplate.findOne(any(Query.class), eq(Inventory.class)))
-                .thenReturn(inv(10, 10)); // precheck passes; atomic query fails (race)
         when(mongoTemplate.findAndModify(any(Query.class), any(Update.class), eq(Inventory.class)))
                 .thenReturn(null);
 
@@ -245,5 +241,27 @@ class InventoryServiceTest {
 
         int available = inventoryService.getAvailable(PRODUCT_ID);
         assertEquals(7, available);
+    }
+
+    // ============================================================
+    // TC-INV-07 — getLowStock dùng ngưỡng của từng sản phẩm
+    // ============================================================
+    @Test
+    @DisplayName("getLowStock so sánh quantityOnHand với lowStockThreshold riêng, không hardcode 5")
+    void getLowStock_UsesPerProductThreshold() {
+        when(mongoTemplate.find(any(Query.class), eq(Inventory.class)))
+                .thenReturn(List.of());
+        when(mongoTemplate.count(any(Query.class), eq(Inventory.class)))
+                .thenReturn(0L);
+
+        assertDoesNotThrow(() -> inventoryService.getLowStock(0, 20));
+
+        ArgumentCaptor<Query> queryCaptor = ArgumentCaptor.forClass(Query.class);
+        verify(mongoTemplate).find(queryCaptor.capture(), eq(Inventory.class));
+        String queryJson = queryCaptor.getValue().getQueryObject().toJson();
+        assertTrue(queryJson.contains("$expr"), "must use $expr for per-doc threshold: " + queryJson);
+        assertTrue(queryJson.contains("lowStockThreshold"), "must reference lowStockThreshold: " + queryJson);
+        assertFalse(queryJson.contains("\"quantityOnHand\" : 5"),
+                "must not hardcode threshold 5: " + queryJson);
     }
 }
