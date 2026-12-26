@@ -9,6 +9,7 @@ require('dotenv').config();
 const http = require('http');
 const express = require('express');
 const cors = require('cors');
+const { rateLimit } = require('express-rate-limit');
 const { Server: SocketIOServer } = require('socket.io');
 const { createProxyMiddleware } = require('http-proxy-middleware');
 
@@ -23,11 +24,49 @@ const CORS_ORIGINS = (process.env.CORS_ORIGINS || 'http://localhost:5173,http://
 const BACKEND_BASE_URL = process.env.BACKEND_BASE_URL || 'http://backend:8080';
 
 const app = express();
+// Nginx (Docker) / Render reverse proxy set X-Forwarded-For — trust 1 hop
+// so rate limiting keys on the real client IP instead of the proxy IP.
+app.set('trust proxy', 1);
 
 app.use(cors({
     origin: CORS_ORIGINS,
     credentials: true,
 }));
+// CN19: Giới hạn tần suất truy cập tại cổng vào duy nhất.
+// Cấu hình qua biến môi trường để dễ chỉnh khi deploy (Render / Docker).
+const RATE_LIMIT_WINDOW_MS = parseInt(process.env.RATE_LIMIT_WINDOW_MS || '60000', 10);
+const RATE_LIMIT_MAX = parseInt(process.env.RATE_LIMIT_MAX || '300', 10);
+const AUTH_RATE_LIMIT_MAX = parseInt(process.env.AUTH_RATE_LIMIT_MAX || '20', 10);
+
+const rateLimitResponse = (req, res) => res.status(429).json({
+    success: false,
+    message: 'Quá nhiều yêu cầu. Vui lòng thử lại sau ít phút.',
+});
+
+// Áp dụng cho toàn bộ REST API (bỏ qua /health và /internal).
+const apiLimiter = rateLimit({
+    windowMs: RATE_LIMIT_WINDOW_MS,
+    limit: RATE_LIMIT_MAX,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    keyGenerator: (req) => req.ip,
+    skip: (req) => req.path === '/health' || req.path.startsWith('/internal'),
+    handler: rateLimitResponse,
+});
+
+// Auth (đăng nhập / đăng ký / gửi OTP) cần ngưỡng chặt hơn để chống brute-force.
+const authLimiter = rateLimit({
+    windowMs: RATE_LIMIT_WINDOW_MS,
+    limit: AUTH_RATE_LIMIT_MAX,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    keyGenerator: (req) => req.ip,
+    handler: rateLimitResponse,
+});
+
+app.use(apiLimiter);
+app.use('/api/v1/auth', authLimiter);
+
 // API proxy → backend (bearer token forwarded automatically by axios in frontend)
 //
 // IMPORTANT: the proxy middleware must be registered BEFORE express.json(),

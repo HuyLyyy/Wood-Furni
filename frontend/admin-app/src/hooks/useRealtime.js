@@ -2,7 +2,9 @@ import { io } from 'socket.io-client';
 import { useEffect, useRef, useState } from 'react';
 import { tokenStorage } from '../services/apiClient.js';
 
-const GATEWAY_URL = import.meta.env.VITE_WS_URL || '';
+// Docker/Compose bakes VITE_SOCKET_URL; Vercel & local .env use VITE_WS_URL.
+// Support both so realtime never silently disconnects in either build path.
+const GATEWAY_URL = import.meta.env.VITE_WS_URL || import.meta.env.VITE_SOCKET_URL || '';
 
 /**
  * Admin-app realtime connection.

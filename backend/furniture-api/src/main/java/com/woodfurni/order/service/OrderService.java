@@ -6,6 +6,7 @@ import com.woodfurni.auth.repository.UserRepository;
 import com.woodfurni.cart.model.Cart;
 import com.woodfurni.cart.model.CartItem;
 import com.woodfurni.cart.repository.CartRepository;
+import com.woodfurni.catalog.product.model.Product;
 import com.woodfurni.common.EntityNotFoundException;
 import com.woodfurni.inventory.exception.InsufficientStockException;
 import com.woodfurni.inventory.service.InventoryService;
@@ -38,7 +39,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
-import org.springframework.stereotype.Service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -221,15 +221,26 @@ public class OrderService {
             }
 
             // --- Step 6: Build order items snapshot from selected items only ---
+            // SKU must come from the Product document, NOT the product name.
+            // CartItem only stores a name/price snapshot, so resolve SKU at checkout.
             List<OrderItem> orderItems = selectedCartItems.stream()
-                    .map(item -> OrderItem.builder()
-                            .productId(item.getProductId())
-                            .productName(item.getProductName())
-                            .sku(item.getProductName())
-                            .unitPrice(item.getUnitPrice())
-                            .quantity(item.getQuantity())
-                            .subtotal(item.getSubtotal())
-                            .build())
+                    .map(item -> {
+                        String sku = null;
+                        try {
+                            Product product = mongoTemplate.findById(item.getProductId(), Product.class);
+                            if (product != null) sku = product.getSku();
+                        } catch (Exception ex) {
+                            log.debug("Could not resolve SKU for product {}: {}", item.getProductId(), ex.getMessage());
+                        }
+                        return OrderItem.builder()
+                                .productId(item.getProductId())
+                                .productName(item.getProductName())
+                                .sku(sku)
+                                .unitPrice(item.getUnitPrice())
+                                .quantity(item.getQuantity())
+                                .subtotal(item.getSubtotal())
+                                .build();
+                    })
                     .collect(Collectors.toList());
 
             BigDecimal subtotalAmount = selectedCartItems.stream()

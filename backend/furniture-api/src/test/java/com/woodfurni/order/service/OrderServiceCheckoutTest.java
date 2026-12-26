@@ -6,6 +6,7 @@ import com.woodfurni.auth.repository.UserRepository;
 import com.woodfurni.cart.model.Cart;
 import com.woodfurni.cart.model.CartItem;
 import com.woodfurni.cart.repository.CartRepository;
+import com.woodfurni.catalog.product.model.Product;
 import com.woodfurni.inventory.exception.InsufficientStockException;
 import com.woodfurni.inventory.service.InventoryService;
 import com.woodfurni.notification.client.NotificationClient;
@@ -26,6 +27,7 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -215,6 +217,39 @@ class OrderServiceCheckoutTest {
             // Payment created with totalAmount INCLUDING shipping
             verify(paymentService).createPayment(anyString(), eq(PaymentMethod.SANDBOX_CARD),
                     eq(new BigDecimal("1412000")));
+        }
+
+        @Test
+        @DisplayName("Checkout snapshot SKU lấy từ Product.sku, không phải productName")
+        void checkout_Success_SnapshotUsesProductSku() {
+            when(mongoTemplate.findById(PRODUCT_A, Product.class))
+                    .thenReturn(Product.builder().id(PRODUCT_A).sku("SKU-BAN-OAK-01").name("Bàn gỗ oak").build());
+            when(mongoTemplate.findById(PRODUCT_B, Product.class))
+                    .thenReturn(Product.builder().id(PRODUCT_B).sku("SKU-GHE-DA-02").name("Ghế bọc da").build());
+            when(cartRepository.findByUserId(USER_ID)).thenReturn(Optional.of(mockCart));
+            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(mockUser));
+            when(paymentService.createPayment(any(), any(), any()))
+                    .thenReturn(PaymentResponse.builder()
+                            .id("pay-1").status(PaymentStatus.SUCCESS)
+                            .method(PaymentMethod.SANDBOX_CARD)
+                            .transactionRef("TXN-SKU").build());
+            when(paymentService.getByOrderId(anyString()))
+                    .thenReturn(PaymentResponse.builder()
+                            .id("pay-1").status(PaymentStatus.SUCCESS)
+                            .method(PaymentMethod.SANDBOX_CARD)
+                            .transactionRef("TXN-SKU").build());
+            when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+
+            orderService.checkout(USER_ID, checkoutRequest);
+
+            ArgumentCaptor<Order> orderCaptor = ArgumentCaptor.forClass(Order.class);
+            verify(orderRepository, atLeastOnce()).save(orderCaptor.capture());
+            List<com.woodfurni.order.model.OrderItem> items = orderCaptor.getAllValues().get(0).getItems();
+            assertEquals(2, items.size());
+            assertEquals("SKU-BAN-OAK-01", items.get(0).getSku());
+            assertEquals("Bàn gỗ oak", items.get(0).getProductName());
+            assertEquals("SKU-GHE-DA-02", items.get(1).getSku());
+            assertEquals("Ghế bọc da", items.get(1).getProductName());
         }
 
         @Test

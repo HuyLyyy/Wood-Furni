@@ -2,7 +2,9 @@ import { io } from 'socket.io-client';
 import { useEffect, useRef, useState } from 'react';
 import { tokenStorage } from '../services/apiClient.js';
 
-const GATEWAY_URL = import.meta.env.VITE_WS_URL || 'http://localhost:3001';
+// Docker/Compose bakes VITE_SOCKET_URL; Vercel & local .env use VITE_WS_URL.
+// Gateway is mapped 3001:3000 in docker-compose.yml.
+const GATEWAY_URL = import.meta.env.VITE_WS_URL || import.meta.env.VITE_SOCKET_URL || 'http://localhost:3001';
 
 /**
  * Real-time gateway socket. Singleton — only one connection is opened

@@ -150,10 +150,10 @@ services:
       context: ..
       dockerfile: docker/customer-app.Dockerfile
       args:
-        # URL public của gateway mà browser sẽ gọi tới. Khi chạy local
-        # mặc định http://localhost:3000 (cổng map ra host của gateway service).
-        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:3000/api/v1}
-        VITE_SOCKET_URL: ${VITE_SOCKET_URL:-http://localhost:3000}
+        # URL public của gateway mà browser sẽ gọi tới. Gateway map host 3001:3000.
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:3001/api/v1}
+        VITE_SOCKET_URL: ${VITE_SOCKET_URL:-http://localhost:3001}
+        VITE_WS_URL: ${VITE_WS_URL:-${VITE_SOCKET_URL:-http://localhost:3001}}
     container_name: woodfurni-customer-app
     restart: unless-stopped
     ports:
@@ -169,8 +169,9 @@ services:
       context: ..
       dockerfile: docker/admin-app.Dockerfile
       args:
-        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:3000/api/v1}
-        VITE_SOCKET_URL: ${VITE_SOCKET_URL:-http://localhost:3000}
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:3001/api/v1}
+        VITE_SOCKET_URL: ${VITE_SOCKET_URL:-http://localhost:3001}
+        VITE_WS_URL: ${VITE_WS_URL:-${VITE_SOCKET_URL:-http://localhost:3001}}
     container_name: woodfurni-admin-app
     restart: unless-stopped
     ports:

@@ -170,8 +170,9 @@ cd frontend/admin-app && npm install && npm run dev    # :5174
 File `.env.local` của 2 frontend:
 
 ```
-VITE_API_BASE_URL=http://localhost:3000/api/v1
-VITE_SOCKET_URL=http://localhost:3000
+VITE_API_BASE_URL=http://localhost:3001/api/v1
+VITE_SOCKET_URL=http://localhost:3001
+VITE_WS_URL=http://localhost:3001
 ```
 
 > Khi chạy trong Docker, `VITE_API_BASE_URL=/api/v1` (tương đối) — nginx trong mỗi SPA proxy `/api/` và `/socket.io/` sang gateway. Vite bake env lúc build, đổi URL phải rebuild.
@@ -266,8 +267,8 @@ Tất cả nằm trong `docker/.env.example`. Copy thành `docker/.env` rồi ch
 
 | Biến | Dev | Production (Vercel) |
 |---|---|---|
-| `VITE_API_BASE_URL` | `http://localhost:3000/api/v1` | `https://wood-furni.onrender.com/api/v1` |
-| `VITE_SOCKET_URL` / `VITE_WS_URL` | `http://localhost:3000` | (để trống → cùng origin) |
+| `VITE_API_BASE_URL` | `http://localhost:3001/api/v1` | `https://wood-furni.onrender.com/api/v1` |
+| `VITE_SOCKET_URL` / `VITE_WS_URL` | `http://localhost:3001` | (để trống → cùng origin) |
 
 ---
 
@@ -371,3 +372,4 @@ Chi tiết từng bước: [`RENDER_DEPLOY.md`](RENDER_DEPLOY.md). Lưu ý Rende
 ---
 
 *WOODFURNI · Mộc Việt Furniture · KLTN 2026 · MSSV 22110147 — Lý Gia Huy*
+
