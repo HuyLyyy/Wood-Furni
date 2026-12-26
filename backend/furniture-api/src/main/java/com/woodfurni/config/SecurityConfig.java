@@ -95,8 +95,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/categories/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/materials/**").permitAll()
 
-                        // Storage - serve uploaded product images publicly
-                        .requestMatchers("/storage/**").permitAll()
+                        // Storage - uploaded product images are served publicly;
+                        // POST /storage/upload is protected by @PreAuthorize on StorageController.
+                        .requestMatchers(HttpMethod.GET, "/storage/**").permitAll()
 
                         // Shipping distances — public list (admin-only mutations use @PreAuthorize per Controller)
                         .requestMatchers(HttpMethod.GET, "/shipping/distances").permitAll()
@@ -105,24 +106,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/products/*/reviews").permitAll()
                         .requestMatchers(HttpMethod.GET, "/products/*/reviews/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/admin/reviews").permitAll()
-
-                        // Debug endpoints for dashboard diagnostics.
-                        // Match BOTH forms: with the /api/v1 prefix (gateway) and
-                        // without (direct backend). The /api/v1 prefix is the
-                        // public URL; DispatcherServlet maps it back to the
-                        // internal path, but Spring Security's requestMatcher
-                        // is applied BEFORE DispatcherServlet, so the matcher
-                        // sees the raw request URI with the prefix.
-                        .requestMatchers("/api/v1/admin/dashboard/_debug/**").permitAll()
-                        .requestMatchers("/admin/dashboard/_debug/**").permitAll()
-
-                        // Temporary: open revenue-by-environment for browser testing
-                        // (the dashboard calls this with a JWT, but we open it
-                        // publicly so we can curl-verify the fix without auth.
-                        // We'll close this after Render gateway restart picks up
-                        // the new SecurityConfig.)
-                        .requestMatchers("/api/v1/admin/dashboard/revenue-by-environment").permitAll()
-                        .requestMatchers("/admin/dashboard/revenue-by-environment").permitAll()
 
                         // Swagger / OpenAPI
                         .requestMatchers(

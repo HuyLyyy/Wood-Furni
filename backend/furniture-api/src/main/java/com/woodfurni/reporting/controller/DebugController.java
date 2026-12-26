@@ -5,24 +5,22 @@ import lombok.RequiredArgsConstructor;
 import org.bson.Document;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Debug endpoints for dashboard diagnostics — no authentication required.
+ * Debug endpoints for dashboard diagnostics — protected by @PreAuthorize
+ * (staff dashboard roles only), matching README.md.
  *
- * These endpoints bypass @PreAuthorize at the class level of ReportingController
- * so they can be called with curl/Postman without a JWT.
- *
- * All endpoints are open publicly because they return raw internal data
- * (aggregation pipeline results) intended only for developers.
- *
- * TODO: remove these debug endpoints after dashboard is confirmed working.
+ * These endpoints are isolated in their own controller so they can be removed
+ * once dashboard figures are confirmed.
  */
 @RestController
 @RequestMapping("/admin/dashboard/_debug")
+@PreAuthorize("hasAnyRole('ADMIN', 'SALES', 'WAREHOUSE')")
 @RequiredArgsConstructor
 public class DebugController {
 

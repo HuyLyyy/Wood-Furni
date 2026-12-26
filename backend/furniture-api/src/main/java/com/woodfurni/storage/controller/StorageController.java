@@ -10,16 +10,21 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -37,6 +42,19 @@ import java.util.UUID;
 @Tag(name = "Storage", description = "File upload and retrieval")
 public class StorageController {
 
+    /** Only these image extensions are accepted (kept in sync with magic bytes below). */
+    private static final Set<String> ALLOWED_EXTENSIONS = Set.of(".jpg", ".jpeg", ".png", ".gif", ".webp");
+
+    /** Magic-byte signatures used to verify actual file content, not just client Content-Type. */
+    private static final Map<String, List<byte[]>> MAGIC_BYTES = Map.of(
+            ".jpg",  List.of(new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF}),
+            ".jpeg", List.of(new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF}),
+            ".png",  List.of(new byte[] {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A}),
+            ".gif",  List.of("GIF87a".getBytes(java.nio.charset.StandardCharsets.US_ASCII),
+                             "GIF89a".getBytes(java.nio.charset.StandardCharsets.US_ASCII)),
+            ".webp", List.of(new byte[] {'R', 'I', 'F', 'F'}) // plus WEBP at bytes 8..11, checked below
+    );
+
     @Value("${storage.upload-dir:#{T(java.lang.System).getProperty(\"user.dir\")}/uploads}")
     private String uploadDir;
 
@@ -53,8 +71,9 @@ public class StorageController {
     }
 
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('CONTENT', 'ADMIN')")
     @Operation(summary = "Upload one or more image files",
-               description = "Accepts JPEG, PNG, GIF, WEBP. Returns a list of accessible URLs.")
+               description = "Accepts JPEG, PNG, GIF, WEBP (verified by magic bytes). Returns a list of accessible URLs.")
     public ResponseEntity<ApiResponse<List<String>>> uploadImages(
             @RequestParam("files") MultipartFile[] files) {
 
@@ -85,15 +104,27 @@ public class StorageController {
                 continue;
             }
 
-            try {
-                String originalName = file.getOriginalFilename();
-                String ext = "";
-                if (originalName != null && originalName.contains(".")) {
-                    ext = originalName.substring(originalName.lastIndexOf('.'));
-                }
-                // Normalise extension to lowercase
-                ext = ext.isEmpty() ? ".jpg" : ext.toLowerCase();
+            String originalName = file.getOriginalFilename();
+            String ext = extractAllowedExtension(originalName);
+            if (ext == null) {
+                errors.add("Định dạng không được phép (chỉ JPEG/PNG/GIF/WEBP): " + originalName);
+                continue;
+            }
 
+            byte[] header;
+            try (InputStream in = file.getInputStream()) {
+                header = in.readNBytes(12);
+            } catch (IOException e) {
+                errors.add("Không thể đọc file: " + originalName);
+                continue;
+            }
+            if (!hasValidImageSignature(ext, header)) {
+                errors.add("Nội dung file không khớp định dạng ảnh: " + originalName);
+                continue;
+            }
+
+            try {
+                // Derive extension from the verified magic bytes, never from the raw client filename.
                 String savedName = UUID.randomUUID() + ext;
                 Path target = uploadPath.resolve(savedName);
 
@@ -106,8 +137,8 @@ public class StorageController {
                 log.info("[StorageController] Saved: {} ({} bytes) → {}", savedName, file.getSize(), url);
 
             } catch (IOException e) {
-                log.error("[StorageController] Failed to save {}: {}", file.getOriginalFilename(), e.getMessage());
-                errors.add("Lỗi ghi file: " + file.getOriginalFilename());
+                log.error("[StorageController] Failed to save {}: {}", originalName, e.getMessage());
+                errors.add("Lỗi ghi file: " + originalName);
             }
         }
 
@@ -121,6 +152,32 @@ public class StorageController {
                 : "Tải lên " + urls.size() + " file thành công, " + errors.size() + " file thất bại: " + String.join("; ", errors);
 
         return ResponseEntity.ok(ApiResponse.success(msg, urls));
+    }
+
+    private static String extractAllowedExtension(String originalName) {
+        if (originalName == null) return null;
+        int dot = originalName.lastIndexOf('.');
+        if (dot < 0) return null;
+        String ext = originalName.substring(dot).toLowerCase(Locale.ROOT);
+        return ALLOWED_EXTENSIONS.contains(ext) ? ext : null;
+    }
+
+    private static boolean hasValidImageSignature(String ext, byte[] header) {
+        List<byte[]> signatures = MAGIC_BYTES.get(ext);
+        if (signatures == null) return false;
+        boolean matched = signatures.stream().anyMatch(sig -> startsWith(header, sig));
+        if (".webp".equals(ext) && matched && header.length >= 12) {
+            return "WEBP".equals(new String(header, 8, 4, java.nio.charset.StandardCharsets.US_ASCII));
+        }
+        return matched;
+    }
+
+    private static boolean startsWith(byte[] data, byte[] prefix) {
+        if (data.length < prefix.length) return false;
+        for (int i = 0; i < prefix.length; i++) {
+            if (data[i] != prefix[i]) return false;
+        }
+        return true;
     }
 
     @GetMapping("/uploads/**")
